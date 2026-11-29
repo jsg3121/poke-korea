@@ -169,7 +169,7 @@ const TypeEffectivenessGoGuide = () => {
               key={question}
               className="rounded-xl border border-solid border-primary-3 p-4"
             >
-              <summary className="cursor-pointer text-base font-semibold text-primary-4">
+              <summary className="cursor-pointer rounded-md text-base font-semibold text-primary-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-4">
                 {question}
               </summary>
               <p className="mt-2 text-sm leading-relaxed text-primary-3">

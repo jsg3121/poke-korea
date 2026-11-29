@@ -72,7 +72,7 @@ const GoTypeEffectivenessTable = () => {
     const key = `go-cell-${attackType}-${defenseType}`
     const selectedColumn = selectedDefenseTypes.includes(defenseType)
     const columnBg = selectedColumn ? 'bg-primary-3/25' : ''
-    const base = `h-10 min-w-12 border-b border-r border-solid border-primary-3/50 text-center align-middle text-xs desktop:h-12 desktop:text-sm ${columnBg}`
+    const base = `relative h-10 min-w-12 border-b border-r border-solid border-primary-3/50 text-center align-middle text-xs desktop:h-12 desktop:text-sm ${columnBg}`
 
     if (value === 1) {
       return <td key={key} className={base} />

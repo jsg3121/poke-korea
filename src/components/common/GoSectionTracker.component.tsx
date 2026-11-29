@@ -29,7 +29,15 @@ const GoSectionTracker = ({
     trackEvent('go_section_view', { source, types })
   }, [source, types])
 
-  const ref = useInViewOnce<HTMLDivElement>(handleEnter)
+  const observe = useInViewOnce<HTMLElement>(handleEnter)
+
+  // 섹션이 화면 높이의 두 배보다 길면 면적 비율이 기준에 닿지 않으므로 첫 제목을 관찰한다
+  const handleWrapperRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      observe(node?.querySelector('h2') ?? node)
+    },
+    [observe],
+  )
 
   // 링크마다 핸들러를 달지 않고 섹션 단위로 받아, 하위 링크 컴포넌트를 고치지 않는다
   const handleClickCapture = (event: MouseEvent<HTMLDivElement>) => {
@@ -49,7 +57,7 @@ const GoSectionTracker = ({
   }
 
   return (
-    <div ref={ref} onClickCapture={handleClickCapture}>
+    <div ref={handleWrapperRef} onClickCapture={handleClickCapture}>
       {children}
     </div>
   )
