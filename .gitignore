@@ -32,6 +32,9 @@ gcp-*.json
 *-client.json
 client_secret*.json
 
+# 네이버 API HUB 키 (데이터랩 검색어 트렌드)
+*api-hub*.json
+
 # debug
 npm-debug.log*
 yarn-debug.log*

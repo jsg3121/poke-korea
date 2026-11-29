@@ -34,6 +34,17 @@
 
 `search-console.js`의 `--start`는 날짜만 받는다. 종료일 기본값이 3일 전이므로 28일 창은 `--start`를 31일 전 날짜로 준다.
 
+## 검색 수요 (네이버 데이터랩)
+
+| 질문 | 명령 |
+| --- | --- |
+| 주제별 시장 수요 비교 (5개 이하) | `naver-datalab.js --group="카드:포켓몬 카드,포켓몬 카드 시세" --group="GO:포켓몬고,포켓몬 GO" --unit=month` |
+| 5개 넘는 주제 비교 | `naver-datalab.js --anchor="도감:포켓몬 도감" --groups=<스크래치패드>/groups.json --unit=month` |
+| 배포 전후 수요 변화 | `naver-datalab.js --group="<대표 검색어 그룹>" --start=<전 기간 시작> --end=<후 기간 끝> --unit=date` |
+| 모바일 수요만 | 위 명령에 `--device=mo` |
+
+그룹을 여러 번 나눠 조회할 때는 기준 그룹을 매번 같은 키워드로 둔다. 기준 그룹이 바뀌면 이전 조회와 배율을 비교할 수 없다. 그룹 키워드는 Search Console 검색어(`search-console.js --dim=query`)에 실제로 나오는 표현에서 고르면 두 소스를 맞대어 보기 쉽다.
+
 ## 수익 (애드센스)
 
 | 질문 | 명령 |
