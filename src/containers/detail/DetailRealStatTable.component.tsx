@@ -186,7 +186,7 @@ const DetailRealStatTable = ({
         <p className="font-semibold">Lv50 · 개체값 31 기준</p>
         <ul className="desktop:flex desktop:flex-wrap desktop:gap-x-4">
           <li>
-            <span className="font-semibold">본편</span>: 최대 투자 = 노력치 252
+            <span className="font-semibold">본가</span>: 최대 투자 = 노력치 252
           </li>
           <li>
             <span className="font-semibold">챔피언스</span>: 최대 투자 = 능력

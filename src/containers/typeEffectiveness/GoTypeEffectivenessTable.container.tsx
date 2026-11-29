@@ -49,7 +49,7 @@ const GO_VALUE_STYLE: Record<
   },
   0: {
     label: '0.39배*',
-    srLabel: '0.390625배, 본편에서는 효과 없음',
+    srLabel: '0.390625배, 본가에서는 효과 없음',
     color: 'text-gray-500',
     active: 'zero',
   },
@@ -129,7 +129,7 @@ const GoTypeEffectivenessTable = () => {
       </header>
       <p className="mb-3 text-sm text-primary-3">
         ※ 포켓몬고 단일 타입 기준 배율이에요. 세로축이 공격하는 타입, 가로축이
-        공격받는 타입입니다. * 표시는 본편에서 효과가 없던 칸이에요.
+        공격받는 타입입니다. * 표시는 본가에서 효과가 없던 칸이에요.
       </p>
 
       <div

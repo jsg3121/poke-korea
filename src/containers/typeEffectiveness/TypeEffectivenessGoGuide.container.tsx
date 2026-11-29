@@ -12,7 +12,7 @@ const SCALAR_ROWS: ReadonlyArray<{
   {
     relation: '효과 없음',
     mainSeries: '0배',
-    go: '0.39배 (정확히 0.390625배)',
+    go: '0.39배 (0.390625배)',
   },
 ]
 
@@ -36,26 +36,26 @@ const POPULAR_GO_TYPES: ReadonlyArray<PokemonType> = [
 
 const FAQ: ReadonlyArray<{ question: string; answer: string }> = [
   {
-    question: '포켓몬고 상성은 본편과 다른가요?',
+    question: '포켓몬고 상성은 본가와 다른가요?',
     answer:
-      '어떤 타입이 약점이고 반감인지는 본편과 같고, 배율만 달라요. 본편 2배는 1.6배, 0.5배는 0.625배가 돼요.',
+      '어떤 타입이 약점이고 반감인지는 본가와 같고, 배율만 달라요. 본가 2배는 1.6배, 0.5배는 0.625배가 돼요.',
   },
   {
     question: '포켓몬고에도 효과가 없는 상성이 있나요?',
     answer:
-      '없어요. 본편에서 효과가 없는 상성(예: 노말 공격 → 고스트 타입)도 포켓몬고에서는 0.39배(정확히 0.390625배)로 들어가요.',
+      '없어요. 본가에서 효과가 없는 상성(예: 노말 공격 → 고스트 타입)도 포켓몬고에서는 0.39배(0.390625배)로 들어가요.',
   },
   {
     question: '포켓몬고에서 이중 약점은 몇 배인가요?',
     answer:
-      '두 타입이 모두 약한 공격은 1.6배 × 1.6배 = 2.56배예요. 본편의 4배보다 작아요.',
+      '두 타입이 모두 약한 공격은 1.6배 × 1.6배 = 2.56배예요. 본가의 4배보다 작아요.',
   },
 ]
 
 const TH_CLASS =
-  'border-b border-solid border-primary-3 px-3 py-2 text-left text-xs font-bold text-primary-1 desktop:text-sm'
+  'border-b border-solid border-primary-3 px-2 py-2 text-center text-xs font-bold text-primary-1 desktop:px-3 desktop:text-sm'
 const TD_CLASS =
-  'border-b border-solid border-primary-3/50 px-3 py-2 text-sm text-primary-1'
+  'border-b border-solid border-primary-3/50 px-2 py-2 text-left text-xs text-primary-1 desktop:px-3 desktop:text-sm'
 
 const TypeEffectivenessGoGuide = () => {
   return (
@@ -70,9 +70,8 @@ const TypeEffectivenessGoGuide = () => {
         포켓몬고 타입 상성표와 데미지 배율
       </h2>
       <p className="mb-4 text-base leading-relaxed text-primary-3">
-        포켓몬고(포고)는 타입 관계가 본편과 같고 배율만 달라요. 효과가 굉장하면
-        1.6배, 별로면 0.625배이고, 본편에서 효과가 없는 상성도 0.39배로
-        들어가요.
+        포켓몬고는 타입 관계가 본가와 같고 배율만 달라요. 효과가 굉장하면 1.6배,
+        별로면 0.625배이고, 본가에서 효과가 없는 상성도 0.39배로 들어가요.
       </p>
 
       <div className="grid grid-cols-1 gap-6 rounded-2xl border-2 border-dashed border-primary-3 bg-primary-4 p-5 desktop:grid-cols-2 desktop:gap-8 desktop:p-8">
@@ -87,7 +86,7 @@ const TypeEffectivenessGoGuide = () => {
                   상성
                 </th>
                 <th scope="col" className={TH_CLASS}>
-                  본편
+                  본가
                 </th>
                 <th scope="col" className={TH_CLASS}>
                   포켓몬고
@@ -110,7 +109,7 @@ const TypeEffectivenessGoGuide = () => {
 
         <div>
           <h3 className="mb-3 text-base font-bold text-primary-1 desktop:text-lg">
-            본편과 포켓몬고 상성은 무엇이 다른가요?
+            본가와 포켓몬고 상성은 무엇이 다른가요?
           </h3>
           <table className="w-full border-collapse">
             <thead>
@@ -119,7 +118,7 @@ const TypeEffectivenessGoGuide = () => {
                   복합 타입 조합
                 </th>
                 <th scope="col" className={TH_CLASS}>
-                  본편
+                  본가
                 </th>
                 <th scope="col" className={TH_CLASS}>
                   포켓몬고

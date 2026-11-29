@@ -10,8 +10,8 @@ import {
 import SegmentedControl from '~/components/segmentedControl/SegmentedControl.component'
 
 const TAB_ITEMS: ReadonlyArray<{ key: GameMode; label: string }> = [
-  { key: 'main', label: '본편' },
-  { key: 'go', label: '포켓몬 GO' },
+  { key: 'main', label: '본가' },
+  { key: 'go', label: '포켓몬고' },
 ]
 
 interface GameModeTabsProps {
@@ -29,7 +29,7 @@ const GameModeTabsContent = ({
   const goPanelRef = useRef<HTMLDivElement>(null)
   const shouldFocusGoPanelRef = useRef(false)
 
-  // 안내 버튼이 있던 본편 패널이 숨겨지면 포커스가 사라지므로 GO 패널로 옮긴다
+  // 안내 버튼이 있던 본가 패널이 숨겨지면 포커스가 사라지므로 GO 패널로 옮긴다
   useEffect(() => {
     if (mode !== 'go' || !shouldFocusGoPanelRef.current) return
     shouldFocusGoPanelRef.current = false
@@ -67,13 +67,13 @@ const GameModeTabsContent = ({
       <div hidden={mode !== 'main'}>
         {mainSeries}
         <p className="mt-4 text-sm text-primary-3">
-          포켓몬 GO 배율은{' '}
+          포켓몬고 배율은{' '}
           <button
             type="button"
             onClick={handleClickGoHint}
             className="font-semibold text-primary-4 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-4"
           >
-            포켓몬 GO 탭
+            포켓몬고 탭
           </button>
           에서 볼 수 있어요.
         </p>
@@ -81,7 +81,7 @@ const GameModeTabsContent = ({
       <div
         ref={goPanelRef}
         role="region"
-        aria-label="포켓몬 GO 배율"
+        aria-label="포켓몬고 배율"
         tabIndex={-1}
         hidden={mode !== 'go'}
         className="scroll-mt-16 focus:outline-none desktop:scroll-mt-32"

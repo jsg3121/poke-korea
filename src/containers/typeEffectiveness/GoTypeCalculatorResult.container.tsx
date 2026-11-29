@@ -91,7 +91,7 @@ const GoTypeCalculatorResult = () => {
 
           {immuneLabels.length > 0 && (
             <p className="mt-4 text-sm text-primary-3">
-              ※ 포켓몬고에는 효과 없음이 없어요. 본편에서 데미지를 줄 수 없던{' '}
+              ※ 포켓몬고에는 효과 없음이 없어요. 본가에서 데미지를 줄 수 없던{' '}
               {immuneLabels.join('·')} 타입도 위 배율로 들어가요.
             </p>
           )}
