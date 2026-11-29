@@ -6,23 +6,33 @@ import ResetIcon from '~/assets/icons/button-reset.svg'
 
 export type ActivePointerType = 'double' | 'half' | 'zero' | undefined
 
-const POINTER_OPTIONS: Array<{
-  value: Exclude<ActivePointerType, undefined>
-  label: string
-}> = [
-  { value: 'double', label: '2배만 보기' },
-  { value: 'half', label: '0.5배만 보기' },
-  { value: 'zero', label: '0배만 보기' },
+export type PointerLabels = Record<
+  Exclude<ActivePointerType, undefined>,
+  string
+>
+
+const POINTER_VALUES: ReadonlyArray<Exclude<ActivePointerType, undefined>> = [
+  'double',
+  'half',
+  'zero',
 ]
+
+const DEFAULT_LABELS: PointerLabels = {
+  double: '2배만 보기',
+  half: '0.5배만 보기',
+  zero: '0배만 보기',
+}
 
 interface TableActivePointerProps {
   activeType?: Exclude<ActivePointerType, undefined>
+  labels?: PointerLabels
   onClickPointer: (activeType: ActivePointerType) => void
   onClickResetEffective: () => void
 }
 
 const TableActivePointer = ({
   activeType,
+  labels = DEFAULT_LABELS,
   onClickPointer,
   onClickResetEffective,
 }: TableActivePointerProps) => {
@@ -37,7 +47,7 @@ const TableActivePointer = ({
       aria-label="배율별 강조 필터"
       className="flex flex-wrap items-center gap-2"
     >
-      {POINTER_OPTIONS.map(({ value, label }) => {
+      {POINTER_VALUES.map((value) => {
         const active = activeType === value
         return (
           <button
@@ -52,7 +62,7 @@ const TableActivePointer = ({
                 : 'border-primary-3 bg-transparent text-primary-3 hover:border-primary-4 hover:text-primary-4'
             }`}
           >
-            {label}
+            {labels[value]}
           </button>
         )
       })}

@@ -2,7 +2,9 @@
 
 import { TypeEffectivenessProvider } from '~/context/TypeEffectiveness.context'
 import TypeEffectivenessTopBanner from '~/components/adSlot/TypeEffectivenessTopBanner.component'
+import GameModeTabs from '~/components/common/GameModeTabs.component'
 import PageHeader from '~/components/pageHeader/PageHeader.component'
+import GoTypeEffectivenessPanel from '~/containers/typeEffectiveness/GoTypeEffectivenessPanel.container'
 import TypeCalculator from '~/containers/typeEffectiveness/TypeCalculator.container'
 import TypeCalculatorResult from '~/containers/typeEffectiveness/TypeCalculatorResult.container'
 import TypeEffectivenessDescription from '~/containers/typeEffectiveness/TypeEffectivenessDescription.container'
@@ -21,8 +23,16 @@ const TypeEffectiveness = () => {
         <TypeCalculator />
         <TypeEffectivenessTopBanner />
         <TypeQuickLinks />
-        <TypeCalculatorResult />
-        <TypeEffectivenessTable />
+        <GameModeTabs
+          className="pt-6 desktop:pt-8"
+          mainSeries={
+            <>
+              <TypeCalculatorResult />
+              <TypeEffectivenessTable />
+            </>
+          }
+          go={<GoTypeEffectivenessPanel />}
+        />
       </TypeEffectivenessProvider>
 
       <TypeEffectivenessDescription />

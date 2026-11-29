@@ -1,3 +1,4 @@
+import { GO_SHOWCASE_POKEMON } from '~/constants/goShowcasePokemon'
 import { TYPE_SHOWCASE_POKEMON } from '~/constants/typeShowcasePokemon'
 import {
   GetChampionsMetaSummaryByFilterDocument,
@@ -42,6 +43,7 @@ export interface ChampionsTypeEntry {
 
 export interface TypeDetailData {
   pokemons: Array<PokemonInfoFragment>
+  goPokemons: Array<PokemonInfoFragment>
   pokemonTotalCount: number
   champions: Array<ChampionsTypeEntry>
 }
@@ -56,14 +58,16 @@ export const fetchTypeDetailData = async (
 ): Promise<TypeDetailData> => {
   const apolloClient = initializeApollo()
   const showcase = TYPE_SHOWCASE_POKEMON[pokemonType] ?? []
+  const goShowcase = GO_SHOWCASE_POKEMON[pokemonType] ?? []
 
   const [showcaseResult, champions] = await Promise.all([
-    fetchShowcasePokemons(apolloClient, pokemonType, showcase),
+    fetchShowcasePokemons(apolloClient, pokemonType, showcase, goShowcase),
     fetchChampionsByType(apolloClient, pokemonType),
   ])
 
   return {
     pokemons: showcaseResult.pokemons,
+    goPokemons: showcaseResult.goPokemons,
     pokemonTotalCount: showcaseResult.totalCount,
     champions,
   }
@@ -73,8 +77,15 @@ const fetchShowcasePokemons = async (
   apolloClient: ReturnType<typeof initializeApollo>,
   pokemonType: PokemonType,
   showcase: ReadonlyArray<{ id: number; name: string }>,
-): Promise<{ pokemons: Array<PokemonInfoFragment>; totalCount: number }> => {
-  if (showcase.length === 0) return { pokemons: [], totalCount: 0 }
+  goShowcase: ReadonlyArray<{ id: number; name: string }>,
+): Promise<{
+  pokemons: Array<PokemonInfoFragment>
+  goPokemons: Array<PokemonInfoFragment>
+  totalCount: number
+}> => {
+  if (showcase.length === 0 && goShowcase.length === 0) {
+    return { pokemons: [], goPokemons: [], totalCount: 0 }
+  }
 
   try {
     const { data } = await apolloClient.query<
@@ -89,13 +100,18 @@ const fetchShowcasePokemons = async (
     const list = data?.getPokemonList ?? []
     const byNumber = new Map(list.map((pokemon) => [pokemon.number, pokemon]))
 
-    const pokemons = showcase
-      .map((entry) => byNumber.get(entry.id))
-      .filter((pokemon): pokemon is PokemonInfoFragment => Boolean(pokemon))
+    const pick = (entries: ReadonlyArray<{ id: number }>) =>
+      entries
+        .map((entry) => byNumber.get(entry.id))
+        .filter((pokemon): pokemon is PokemonInfoFragment => Boolean(pokemon))
 
-    return { pokemons, totalCount: list.length }
+    return {
+      pokemons: pick(showcase),
+      goPokemons: pick(goShowcase),
+      totalCount: list.length,
+    }
   } catch {
-    return { pokemons: [], totalCount: 0 }
+    return { pokemons: [], goPokemons: [], totalCount: 0 }
   }
 }
 
