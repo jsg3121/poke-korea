@@ -72,7 +72,7 @@ git log {대상 브랜치}...HEAD --oneline
 
 ### 4.2 본문 작성
 
-`templates/pr-template.md`를 기반으로 작성한다.
+저장소 루트의 `.github/PULL_REQUEST_TEMPLATE.md`를 읽고 그 구조대로 작성한다. 이 파일이 PR 템플릿의 유일한 원본이다 — GitHub 웹에서 PR을 열 때도 같은 파일이 본문에 채워지므로, 스킬용 사본을 따로 두지 않는다.
 
 - 변경 사항에 해당하는 작업 유형은 `[x]`로 체크한다
 - **해당하지 않는 작업 유형도 삭제하지 않고** `[ ]` 상태로 유지한다
@@ -125,6 +125,6 @@ EOF
 ## 참고
 
 - 검증 절차 상세: `references/verification.md`
-- PR 템플릿: `templates/pr-template.md`
+- PR 템플릿: `.github/PULL_REQUEST_TEMPLATE.md`
 - 워크플로우 컨벤션: `.claude/conventions/guides/workflow.md`
 - QA 오케스트레이터: `.claude/agents/qa-orchestrator.md`
