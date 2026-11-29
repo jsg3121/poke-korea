@@ -52,7 +52,7 @@ tags: [docs]
 
 ```bash
 node .claude/analyzer/scripts/naver-datalab.js \
-  --anchor="도감:포켓몬 도감,포켓몬도감" --groups=groups.json --unit=month
+  --anchor="도감:포켓몬 도감" --groups=groups.json --unit=month
 ```
 
 ## ⚠️ 구현 시 고려한 점
