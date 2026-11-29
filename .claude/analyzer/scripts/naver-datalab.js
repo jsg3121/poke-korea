@@ -18,8 +18,8 @@
  *   --json=경로           결과를 JSON으로 저장
  *
  * 예:
- *   node ... naver-datalab.js --group="카드:포켓몬 카드,포켓몬카드" --group="GO:포켓몬고,포켓몬 GO"
- *   node ... naver-datalab.js --anchor="도감:포켓몬 도감,포켓몬도감" --groups=groups.json --unit=month
+ *   node ... naver-datalab.js --group="카드:포켓몬 카드,포켓몬 카드 시세" --group="GO:포켓몬고,포켓몬 GO"
+ *   node ... naver-datalab.js --anchor="도감:포켓몬 도감" --groups=groups.json --unit=month
  *
  * 값은 요청 안의 최댓값을 100으로 둔 상대 지수다. 해석 주의사항은
  * .claude/skills/metrics-analysis/references/interpretation.md를 따른다.

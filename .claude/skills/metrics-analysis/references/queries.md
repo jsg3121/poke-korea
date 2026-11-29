@@ -38,8 +38,8 @@
 
 | 질문 | 명령 |
 | --- | --- |
-| 주제별 시장 수요 비교 (5개 이하) | `naver-datalab.js --group="카드:포켓몬 카드,포켓몬카드" --group="GO:포켓몬고,포켓몬 GO" --unit=month` |
-| 5개 넘는 주제 비교 | `naver-datalab.js --anchor="도감:포켓몬 도감,포켓몬도감" --groups=<스크래치패드>/groups.json --unit=month` |
+| 주제별 시장 수요 비교 (5개 이하) | `naver-datalab.js --group="카드:포켓몬 카드,포켓몬 카드 시세" --group="GO:포켓몬고,포켓몬 GO" --unit=month` |
+| 5개 넘는 주제 비교 | `naver-datalab.js --anchor="도감:포켓몬 도감" --groups=<스크래치패드>/groups.json --unit=month` |
 | 배포 전후 수요 변화 | `naver-datalab.js --group="<대표 검색어 그룹>" --start=<전 기간 시작> --end=<후 기간 끝> --unit=date` |
 | 모바일 수요만 | 위 명령에 `--device=mo` |
 

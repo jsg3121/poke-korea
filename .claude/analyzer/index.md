@@ -254,11 +254,11 @@ chmod 600 ~/.config/poke-korea/naver-api-hub.json
 ```bash
 # 그룹 5개 이하 — 한 번에 조회
 node .claude/analyzer/scripts/naver-datalab.js \
-  --group="카드:포켓몬 카드,포켓몬카드" --group="GO:포켓몬고,포켓몬 GO"
+  --group="카드:포켓몬 카드,포켓몬 카드 시세" --group="GO:포켓몬고,포켓몬 GO"
 
 # 그룹 5개 초과 — 기준 그룹을 모든 호출에 넣어 크기를 맞춘다
 node .claude/analyzer/scripts/naver-datalab.js \
-  --anchor="도감:포켓몬 도감,포켓몬도감" --groups=/tmp/groups.json --unit=month
+  --anchor="도감:포켓몬 도감" --groups=/tmp/groups.json --unit=month
 ```
 
 그룹 파일은 `{ "이름": ["키워드", ...] }` 형식입니다. 옵션 전체는 스크립트 상단 주석에 있습니다.
