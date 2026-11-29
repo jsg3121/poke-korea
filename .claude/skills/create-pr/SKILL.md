@@ -29,6 +29,7 @@ git log --oneline -10
 
 - 작업 브랜치(`feature/{version}-{작업명}`) → 버전 루트(`feature/{version}`): 세부 기능 단위 PR
 - 버전 루트(`feature/{version}`) → `main`: 릴리즈 PR
+- 작업 브랜치(`feature/{version}-{작업명}`) → `main`: 단건 패치 릴리즈 PR. 조건은 `workflow.md` "단건 패치 워크플로우"를 따른다
 
 ---
 
