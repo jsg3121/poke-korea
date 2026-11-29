@@ -45,7 +45,11 @@ const isGoEffectivenessStep = (value: number): value is GoEffectivenessStep =>
 
 const toChartKey = (type: PokemonType): PokemonTypes => PokemonTypes[type]
 
-const ALL_TYPES = Object.values(PokemonType)
+const NATIONAL_ORDER: ReadonlyArray<string> = Object.keys(PokemonTypes)
+
+const ALL_TYPES = Object.values(PokemonType).sort(
+  (a, b) => NATIONAL_ORDER.indexOf(a) - NATIONAL_ORDER.indexOf(b),
+)
 
 export const toGoMultiplier = (step: GoEffectivenessStep): number =>
   step >= 0

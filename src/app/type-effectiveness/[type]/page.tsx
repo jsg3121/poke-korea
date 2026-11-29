@@ -37,7 +37,7 @@ const TypeDetailPage = async ({ params }: TypeDetailPageProps) => {
     notFound()
   }
 
-  const { pokemons, pokemonTotalCount, champions } =
+  const { pokemons, goPokemons, pokemonTotalCount, champions } =
     await fetchTypeDetailData(pokemonType)
 
   const webPageJsonLd = getTypeDetailWebPageJsonLd(pokemonType)
@@ -48,6 +48,7 @@ const TypeDetailPage = async ({ params }: TypeDetailPageProps) => {
       <TypeEffectivenessDetail
         pokemonType={pokemonType}
         pokemons={pokemons}
+        goPokemons={goPokemons}
         pokemonTotalCount={pokemonTotalCount}
         champions={champions}
       />

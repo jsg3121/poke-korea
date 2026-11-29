@@ -3,6 +3,8 @@ import TypeDetailBanner from '~/components/adSlot/TypeDetailBanner.component'
 import TypeDetailChampions from '~/containers/typeEffectivenessDetail/TypeDetailChampions.container'
 import TypeDetailCombo from '~/containers/typeEffectivenessDetail/TypeDetailCombo.container'
 import TypeDetailFaq from '~/containers/typeEffectivenessDetail/TypeDetailFaq.container'
+import TypeDetailGameTabs from '~/containers/typeEffectivenessDetail/TypeDetailGameTabs.container'
+import TypeDetailGo from '~/containers/typeEffectivenessDetail/TypeDetailGo.container'
 import TypeDetailMatchup from '~/containers/typeEffectivenessDetail/TypeDetailMatchup.container'
 import TypeDetailNav from '~/containers/typeEffectivenessDetail/TypeDetailNav.container'
 import TypeDetailPokemon from '~/containers/typeEffectivenessDetail/TypeDetailPokemon.container'
@@ -12,6 +14,7 @@ import { ChampionsTypeEntry } from '~/app/type-effectiveness/[type]/_fetch/typeD
 interface TypeEffectivenessDetailProps {
   pokemonType: PokemonType
   pokemons: Array<PokemonInfoFragment>
+  goPokemons: Array<PokemonInfoFragment>
   pokemonTotalCount: number
   champions: Array<ChampionsTypeEntry>
 }
@@ -19,13 +22,17 @@ interface TypeEffectivenessDetailProps {
 const TypeEffectivenessDetail = ({
   pokemonType,
   pokemons,
+  goPokemons,
   pokemonTotalCount,
   champions,
 }: TypeEffectivenessDetailProps) => {
   return (
     <section className="mx-auto w-full max-w-[1280px] px-4 pb-20 pt-6 desktop:pb-10 desktop:pt-8">
       <TypeDetailSummary pokemonType={pokemonType} />
-      <TypeDetailMatchup pokemonType={pokemonType} />
+      <TypeDetailGameTabs
+        mainSeries={<TypeDetailMatchup pokemonType={pokemonType} />}
+        go={<TypeDetailGo pokemonType={pokemonType} pokemons={goPokemons} />}
+      />
       <TypeDetailBanner />
       <TypeDetailCombo pokemonType={pokemonType} />
       <TypeDetailPokemon
