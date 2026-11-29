@@ -50,11 +50,11 @@ const ComboList = ({
     <div>
       <p className="flex items-center gap-2 text-sm font-bold text-primary-1 desktop:text-base">
         {title}
-        <span className="rounded-md border border-solid border-primary-2 px-1.5 text-2xs font-semibold text-primary-2 desktop:text-xs">
+        <span className="rounded-md border border-solid border-primary-2 px-1.5 text-2xs font-semibold text-primary-1 desktop:text-xs">
           예시
         </span>
       </p>
-      <p className="mb-3 mt-1 text-xs text-primary-2 desktop:text-sm">
+      <p className="mb-3 mt-1 text-xs text-primary-1 desktop:text-sm">
         {description}
       </p>
       <ul className="flex flex-col gap-3">
@@ -72,7 +72,7 @@ const ComboList = ({
               <span>공격을 {multiplierLabel}로 받아요</span>
             </p>
             {reason && (
-              <p className="mt-1 text-xs text-primary-2 desktop:text-sm">
+              <p className="mt-1 text-xs text-primary-1 desktop:text-sm">
                 {reason}
               </p>
             )}
@@ -219,7 +219,7 @@ const TypeDetailGo = ({ pokemonType, pokemons }: TypeDetailGoProps) => {
                 key={question}
                 className="rounded-xl border border-solid border-primary-3 p-4"
               >
-                <summary className="cursor-pointer text-base font-semibold text-primary-4">
+                <summary className="cursor-pointer rounded-md text-base font-semibold text-primary-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-4">
                   {question}
                 </summary>
                 <p className="mt-2 text-sm leading-relaxed text-primary-3">

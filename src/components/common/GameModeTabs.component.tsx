@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode } from 'react'
+import { ReactNode, useEffect, useRef } from 'react'
 
 import {
   GameMode,
@@ -26,6 +26,31 @@ const GameModeTabsContent = ({
   className = 'pt-10 desktop:pt-14',
 }: GameModeTabsProps) => {
   const { mode, setMode } = useGameMode()
+  const goPanelRef = useRef<HTMLDivElement>(null)
+  const shouldFocusGoPanelRef = useRef(false)
+
+  // 안내 버튼이 있던 본편 패널이 숨겨지면 포커스가 사라지므로 GO 패널로 옮긴다
+  useEffect(() => {
+    if (mode !== 'go' || !shouldFocusGoPanelRef.current) return
+    shouldFocusGoPanelRef.current = false
+
+    const panel = goPanelRef.current
+    if (!panel) return
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
+    panel.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    })
+    panel.focus({ preventScroll: true })
+  }, [mode])
+
+  const handleClickGoHint = () => {
+    shouldFocusGoPanelRef.current = true
+    setMode('go')
+  }
 
   return (
     <div className={`w-full ${className}`}>
@@ -45,7 +70,7 @@ const GameModeTabsContent = ({
           포켓몬 GO 배율은{' '}
           <button
             type="button"
-            onClick={() => setMode('go')}
+            onClick={handleClickGoHint}
             className="font-semibold text-primary-4 underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-4"
           >
             포켓몬 GO 탭
@@ -53,7 +78,16 @@ const GameModeTabsContent = ({
           에서 볼 수 있어요.
         </p>
       </div>
-      <div hidden={mode !== 'go'}>{go}</div>
+      <div
+        ref={goPanelRef}
+        role="region"
+        aria-label="포켓몬 GO 배율"
+        tabIndex={-1}
+        hidden={mode !== 'go'}
+        className="scroll-mt-16 focus:outline-none desktop:scroll-mt-32"
+      >
+        {go}
+      </div>
     </div>
   )
 }

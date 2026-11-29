@@ -60,7 +60,7 @@ const GoTypeMatchupRows = ({ title, groups }: GoTypeMatchupRowsProps) => {
                   {` (정확히 ${group.multiplier}배)`}
                 </span>
               )}{' '}
-              <span className="text-2xs font-normal text-primary-2 desktop:text-xs">
+              <span className="text-2xs font-normal text-primary-1 desktop:text-xs">
                 (본편 {getMainSeriesLabel(group)})
               </span>
             </dt>
@@ -69,7 +69,7 @@ const GoTypeMatchupRows = ({ title, groups }: GoTypeMatchupRowsProps) => {
                 <IntentLink
                   key={type}
                   href={buildTypeDetailPath(type)}
-                  aria-label={`${getTypeLabel(type)} 타입 약점과 상성 보기${isMainSeriesImmune ? ', 본편에서는 효과 없음' : ''}`}
+                  aria-label={`${getTypeLabel(type)} 타입 약점과 상성 보기${isMainSeriesImmune ? ', 본편 무효' : ''}`}
                   className="flex items-center gap-1 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-1"
                 >
                   <Tag type={type} />
