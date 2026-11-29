@@ -1,6 +1,6 @@
 'use client'
 
-import { ChangeEvent, useState } from 'react'
+import { ChangeEvent, ReactNode, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 
 import FilterIcon from '~/assets/icons/filter.svg'
@@ -30,7 +30,11 @@ interface AppliedFilter {
   label: string
 }
 
-const FilterBar = () => {
+interface FilterBarProps {
+  appliedFiltersAction?: ReactNode
+}
+
+const FilterBar = ({ appliedFiltersAction }: FilterBarProps) => {
   const router = useRouter()
   const searchParams = useSearchParams()
   const pathname = usePathname()
@@ -142,22 +146,27 @@ const FilterBar = () => {
       </div>
 
       {appliedFilters.length > 0 && (
-        <ul
-          aria-label="적용된 필터"
-          className="flex items-center gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {appliedFilters.map((filter) => (
-            <li
-              key={`${filter.key}-${filter.value ?? 'flag'}`}
-              className="shrink-0"
-            >
-              <AppliedFilterChip
-                label={filter.label}
-                onRemove={() => handleRemoveFilter(filter)}
-              />
-            </li>
-          ))}
-        </ul>
+        <div className="flex items-center gap-2 pb-2">
+          <ul
+            aria-label="적용된 필터"
+            className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {appliedFilters.map((filter) => (
+              <li
+                key={`${filter.key}-${filter.value ?? 'flag'}`}
+                className="shrink-0"
+              >
+                <AppliedFilterChip
+                  label={filter.label}
+                  onRemove={() => handleRemoveFilter(filter)}
+                />
+              </li>
+            ))}
+          </ul>
+          {appliedFiltersAction !== undefined && (
+            <div className="shrink-0">{appliedFiltersAction}</div>
+          )}
+        </div>
       )}
 
       <FilterModal open={isModalOpen} onClose={() => setIsModalOpen(false)} />
