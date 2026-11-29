@@ -56,12 +56,10 @@ const GoTypeMatchupRows = ({ title, groups }: GoTypeMatchupRowsProps) => {
             <dt className="text-sm font-bold text-primary-1 desktop:text-base">
               {GO_MULTIPLIER_LABEL[group.step]}
               {group.step <= -2 && (
-                <span className="sr-only">
-                  {` (정확히 ${group.multiplier}배)`}
-                </span>
+                <span className="sr-only">{` (${group.multiplier}배)`}</span>
               )}{' '}
               <span className="text-2xs font-normal text-primary-1 desktop:text-xs">
-                (본편 {getMainSeriesLabel(group)})
+                (본가 {getMainSeriesLabel(group)})
               </span>
             </dt>
             <dd className="m-0 mt-1.5 flex flex-wrap gap-1.5">
@@ -69,13 +67,13 @@ const GoTypeMatchupRows = ({ title, groups }: GoTypeMatchupRowsProps) => {
                 <IntentLink
                   key={type}
                   href={buildTypeDetailPath(type)}
-                  aria-label={`${getTypeLabel(type)} 타입 약점과 상성 보기${isMainSeriesImmune ? ', 본편 무효' : ''}`}
+                  aria-label={`${getTypeLabel(type)} 타입 약점과 상성 보기${isMainSeriesImmune ? ', 본가 무효' : ''}`}
                   className="flex items-center gap-1 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-1"
                 >
                   <Tag type={type} />
                   {isMainSeriesImmune && (
                     <span className="text-2xs font-semibold text-primary-1 desktop:text-xs">
-                      본편 무효
+                      본가 무효
                     </span>
                   )}
                 </IntentLink>

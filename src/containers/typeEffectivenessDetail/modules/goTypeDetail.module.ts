@@ -69,7 +69,7 @@ const buildQuarterResistReason = (
   const immune = defenses.find((type) => chartValue(attacker, type) === 0)
   const resist = defenses.find((type) => chartValue(attacker, type) === 0.5)
   if (!immune || !resist) return undefined
-  return `${getTypeLabel(immune)} 타입이 ${getTypeLabel(attacker)} 공격을 무효로 막고, ${getTypeLabel(resist)} 타입이 반감해요.`
+  return `${getTypeLabel(attacker)} 공격을 ${getTypeLabel(immune)} 타입이 0.39배, ${getTypeLabel(resist)} 타입이 0.625배로 줄여요.`
 }
 
 const buildCombos = (
@@ -104,18 +104,18 @@ const buildSummary = (
   const immune = typesAtStep(defense, -2)
 
   const sentences = [
-    `포켓몬고(포고)에서 ${label} 타입은 ${joinLabels(weak)} 공격에 약해 1.6배 데미지를 받아요.`,
+    `포켓몬고에서 ${label} 타입은 ${joinLabels(weak)} 공격에 약해 1.6배 데미지를 받아요.`,
   ]
   if (resist.length > 0) {
     sentences.push(`${joinLabels(resist)} 공격은 0.625배로 줄여 받아요.`)
   }
   if (immune.length > 0) {
     sentences.push(
-      `본편에서 통하지 않는 ${joinLabels(immune)} 공격도 0.39배로 들어와요.`,
+      `본가에서 통하지 않는 ${joinLabels(immune)} 공격도 0.39배로 들어와요.`,
     )
   }
   if (hasDoubleWeak) {
-    sentences.push('약점이 겹친 복합 타입은 2.56배예요(본편은 4배).')
+    sentences.push('약점이 겹친 복합 타입은 2.56배예요(본가는 4배).')
   }
   return sentences.join(' ')
 }
@@ -138,28 +138,28 @@ const buildFaq = ({
   const immunityParts: Array<string> = []
   if (defenseImmuneTypes.length > 0) {
     immunityParts.push(
-      `본편에서 ${label} 타입에 통하지 않는 ${joinLabels(defenseImmuneTypes)} 공격도 0.39배(정확히 0.390625배)로 들어가요.`,
+      `본가에서 ${label} 타입에 통하지 않는 ${joinLabels(defenseImmuneTypes)} 공격도 0.39배(0.390625배)로 들어가요.`,
     )
   }
   if (attackImmuneTypes.length > 0) {
     immunityParts.push(
-      `${label} 타입 공격도 본편에서 막히는 ${joinLabels(attackImmuneTypes)} 타입에 0.39배로 들어가요.`,
+      `${label} 타입 공격도 본가에서 막히는 ${joinLabels(attackImmuneTypes)} 타입에 0.39배로 들어가요.`,
     )
   }
   const immunityAnswer =
     immunityParts.length > 0
       ? `없어요. ${immunityParts.join(' ')}`
-      : `없어요. ${label} 타입은 본편에서도 무효 관계가 없어서, 포켓몬고에서 달라지는 건 배율 크기뿐이에요.`
+      : `없어요. ${label} 타입은 본가에서도 무효 관계가 없어서, 포켓몬고에서 달라지는 건 배율 크기뿐이에요.`
 
   const firstCombo = doubleWeakCombos[0]
   const doubleWeakAnswer = firstCombo
-    ? `두 타입이 모두 약한 공격은 2.56배예요(본편은 4배). 예를 들어 ${label}/${getTypeLabel(firstCombo.partner)} 타입은 ${joinLabels(firstCombo.attackers)} 공격에 2.56배를 받아요.`
+    ? `두 타입이 모두 약한 공격은 2.56배예요(본가는 4배). 예를 들어 ${label}/${getTypeLabel(firstCombo.partner)} 타입은 ${joinLabels(firstCombo.attackers)} 공격에 2.56배를 받아요.`
     : `${label} 타입과 약점이 겹치는 조합이 없어서, 복합 타입이어도 가장 큰 배율은 1.6배예요.`
 
   return [
     {
       question: `포켓몬고에서 ${label} 타입 약점은 무엇인가요?`,
-      answer: `${joinLabels(weak)} 타입 공격에 1.6배 데미지를 받아요. 본편의 2배보다 배율 차이가 작아요.`,
+      answer: `${joinLabels(weak)} 타입 공격에 1.6배 데미지를 받아요. 본가의 2배보다 배율 차이가 작아요.`,
     },
     {
       question: `포켓몬고에도 ${label} 타입에 효과가 없는 공격이 있나요?`,

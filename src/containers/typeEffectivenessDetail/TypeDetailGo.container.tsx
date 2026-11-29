@@ -35,13 +35,13 @@ const ComboList = ({
   pokemonType,
   title,
   description,
-  multiplierLabel,
+  resultLabel,
   combos,
 }: {
   pokemonType: PokemonType
   title: string
   description: string
-  multiplierLabel: string
+  resultLabel: string
   combos: Array<GoTypeCombo>
 }) => {
   if (combos.length === 0) return null
@@ -69,7 +69,7 @@ const ComboList = ({
               {attackers.map((type) => (
                 <Tag key={type} type={type} />
               ))}
-              <span>공격을 {multiplierLabel}로 받아요</span>
+              <span>공격에 {resultLabel}</span>
             </p>
             {reason && (
               <p className="mt-1 text-xs text-primary-1 desktop:text-sm">
@@ -131,8 +131,8 @@ const TypeDetailGo = ({ pokemonType, pokemons }: TypeDetailGoProps) => {
           </div>
           <p className="mt-5 rounded-xl border border-dashed border-primary-2 p-3 text-sm leading-relaxed text-primary-1">
             {hasImmunity
-              ? '포켓몬고에는 효과 없음이 없어요. 본편에서 0배인 상성도 0.39배(정확히 0.390625배)로 들어가요.'
-              : '포켓몬고는 타입 관계가 본편과 같고 배율만 달라요. 2배는 1.6배, 0.5배는 0.625배가 돼요.'}
+              ? '포켓몬고에는 효과 없음이 없어요. 본가에서 0배인 상성도 0.39배(0.390625배)로 들어가요.'
+              : '포켓몬고는 타입 관계가 본가와 같고 배율만 달라요. 2배는 1.6배, 0.5배는 0.625배가 돼요.'}
           </p>
         </div>
 
@@ -143,22 +143,22 @@ const TypeDetailGo = ({ pokemonType, pokemons }: TypeDetailGoProps) => {
               포켓몬고 {label} 복합 타입 배율
             </h3>
             <p className="mb-4 text-sm text-primary-3">
-              {label} 타입이 다른 타입과 함께 있는 포켓몬이 공격을 받을 때,
-              배율이 가장 크게 바뀌는 경우예요.
+              {label} 복합 타입은 두 타입의 배율이 곱해져요. 가장 아프게 받는
+              조합과 가장 적게 받는 조합이에요.
             </p>
             <div className="grid grid-cols-1 gap-6 rounded-2xl bg-primary-4 p-5 desktop:grid-cols-2 desktop:gap-8 desktop:p-8">
               <ComboList
                 pokemonType={pokemonType}
                 title="약점이 겹쳐 2.56배로 받는 조합"
-                description="두 타입이 모두 약한 공격이라 1.6배 × 1.6배가 돼요 (본편은 4배)"
-                multiplierLabel="2.56배"
+                description="두 타입 모두 약점이라 1.6배 × 1.6배가 돼요 (본가 4배)"
+                resultLabel="약해요"
                 combos={content.doubleWeakCombos}
               />
               <ComboList
                 pokemonType={pokemonType}
-                title="0.24배까지 줄여 받는 조합"
-                description="본편 무효(GO 0.39배)와 반감(0.625배)이 겹쳐요 (본편은 0배)"
-                multiplierLabel="0.24배"
+                title="저항이 겹쳐 0.24배로 받는 조합"
+                description="0.39배 × 0.625배가 돼요 (본가 0배)"
+                resultLabel="강해요"
                 combos={content.quarterResistCombos}
               />
             </div>

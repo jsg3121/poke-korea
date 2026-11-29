@@ -18,7 +18,7 @@ export interface GoEffectivenessGroup {
   entries: Array<GoEffectivenessEntry>
 }
 
-// GO에는 면역이 없어 본편 0배를 반감 두 번으로 계산한다
+// GO에는 면역이 없어 본가 0배를 반감 두 번으로 계산한다
 const STEP_BY_VALUE: Record<EffectivenessValue, number> = {
   2: 1,
   1: 0,
