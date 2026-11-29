@@ -24,6 +24,7 @@ poke-korea에서 **지금 유효한 구조 결정**만 담는다. 이 문서가 
 - **브레이크포인트는 `mobile`(768px 이하)·`desktop`(769px 이상) 2종뿐이다.** 중간 구간이 필요해 보이면 브레이크포인트를 늘리지 않고 열 수·고정 폭을 바꿔 레이아웃을 먼저 조정한다.
 - **root font-size는 16px 고정, 모바일 퍼스트.** 화면별 크기 차이는 rem 자동 축소가 아니라 명시적 반응형 토큰(`text-sm desktop:text-base`)으로 표현한다. 예외는 `text-base` 하나로, CSS 변수로 모바일 14px·데스크톱 16px이다.
 - **터치 타겟은 44px 기본**에 탭·칩·데스크톱 입력 컨트롤 예외가 있다(WCAG 2.2 2.5.8).
+- **탭·아코디언으로 숨기는 콘텐츠도 초기 서버 HTML에 렌더하고 `hidden`으로만 숨긴다.** 선택할 때 렌더하거나 불러오면 검색엔진이 그 내용을 색인하지 못한다([Google 모바일 우선 색인 가이드](https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing)). 적용 예: 상세 능력치·도감 설명 탭, 상성 페이지의 본편/포켓몬 GO 탭(`GameModeTabs`).
 
 이유: 디자인 시스템 컴포넌트를 하나로 유지하고, UA 분기가 만드는 client 강등·하이드레이션 비용을 없애며, `1rem`을 모든 화면에서 같은 값으로 두어 토큰을 예측 가능하게 하기 위해서다.
 

@@ -22,4 +22,25 @@ export interface AnalyticsEventMap {
     form_type: FormTypeParam
     pokemon_number: number
   }
+  go_section_view: {
+    source: GoSectionSource
+    types: string
+  }
+  go_section_link_click: {
+    source: GoSectionSource | 'go_result'
+    link_target: GoLinkTarget
+    destination: string
+  }
+  go_calc_run: {
+    types: string
+    trigger: 'select' | 'mode_switch'
+  }
 }
+
+export type GoSectionSource = 'detail_section' | 'main_section'
+
+export type GoLinkTarget =
+  | 'type_detail'
+  | 'pokemon_detail'
+  | 'list'
+  | 'calculator'

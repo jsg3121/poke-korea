@@ -5,6 +5,8 @@ import { ListProvider } from '~/context/List.context'
 import ListTopBanner from '~/components/adSlot/ListTopBanner.component'
 import FilterBar from '~/components/filter/FilterBar.component'
 import ListGrid from '~/containers/list/ListGrid.container'
+import ListHeader from '~/containers/list/ListHeader.container'
+import ListTypeDetailLink from '~/containers/list/ListTypeDetailLink.container'
 
 interface ListProps {
   pokemonList: Array<PokemonList>
@@ -19,10 +21,12 @@ const List = ({ pokemonList, initialFilter, hasNextPage }: ListProps) => {
       initialFilter={initialFilter}
       hasNextPage={hasNextPage}
     >
-      <h1 className="sr-only">포켓몬 도감</h1>
+      <ListHeader filter={initialFilter} />
 
       <div className="sticky top-12 z-30 bg-primary-1 desktop:top-30 pt-4 mb-4">
-        <FilterBar />
+        <FilterBar
+          appliedFiltersAction={<ListTypeDetailLink filter={initialFilter} />}
+        />
       </div>
 
       <ListTopBanner />
