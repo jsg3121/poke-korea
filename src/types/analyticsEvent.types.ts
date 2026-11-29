@@ -31,6 +31,10 @@ export interface AnalyticsEventMap {
     link_target: GoLinkTarget
     destination: string
   }
+  go_calc_run: {
+    types: string
+    trigger: 'select' | 'mode_switch'
+  }
 }
 
 export type GoSectionSource = 'detail_section' | 'main_section'
