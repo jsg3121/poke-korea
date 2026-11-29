@@ -2,7 +2,7 @@
 
 이 폴더는 서비스 분석에 필요한 외부 데이터(애드센스, GA 등)를 관리합니다.
 
-**Search Console·GA4·애드센스·BigQuery(GA4 Export)는 모두 API로 직접 조회할 수 있습니다.** 수동 다운로드보다 이쪽을 우선하세요 — 아래 "Google API 연동" 절을 참고하면 항상 최신 데이터를 얻을 수 있습니다.
+**Search Console·GA4·애드센스·BigQuery(GA4 Export)는 모두 API로 직접 조회할 수 있습니다.** 수동 다운로드보다 이쪽을 우선하세요 — 아래 "Google API 연동" 절을 참고하면 항상 최신 데이터를 얻을 수 있습니다. 사이트 밖의 네이버 검색 수요는 "네이버 API HUB 연동" 절의 데이터랩 검색어 트렌드로 조회합니다.
 
 ## 폴더 구조
 
@@ -16,6 +16,7 @@
 │   ├── bigquery.js                   #   BigQuery SQL 조회 (GA4 Export 원본 이벤트)
 │   ├── adsense.js                    #   애드센스 리포트
 │   ├── adsense-authorize.js          #   애드센스 OAuth 최초 인증 (1회용)
+│   ├── naver-datalab.js              #   네이버 데이터랩 검색어 트렌드 (API HUB)
 │   ├── lighthouse-batch.sh           #   Lighthouse 모바일 일괄 측정 (운영 13개 페이지)
 │   └── lighthouse-summary.py         #   측정 결과 페이지별 중앙값 요약
 └── 광고이름_id.txt                    # 광고 슬롯 ID 매핑
@@ -145,10 +146,11 @@ node .claude/analyzer/scripts/adsense-authorize.js
 | 서비스 계정 키 | `~/.config/poke-korea/gcp-service-account.json` | X |
 | OAuth 클라이언트 시크릿 | `~/.config/poke-korea/adsense-client.json` | X |
 | OAuth 리프레시 토큰 | `~/.config/poke-korea/adsense-oauth.json` | X |
+| 네이버 API HUB 키 | `~/.config/poke-korea/naver-api-hub.json` | X |
 
 새 스크립트를 추가할 때도 **비밀값을 파일에 직접 쓰지 않는다.** 토큰을 저장해야 하면 위 규약대로 `~/.config/poke-korea/` 아래에 쓰고 `chmod 600`을 건다.
 
-`.gitignore`에 `*service-account*.json`, `gcp-*.json`, `*oauth*.json`, `*-client.json`, `client_secret*.json` 방어선이 있어 실수로 저장소 안에 옮겨와도 커밋되지 않는다. 다만 이는 **최후의 안전망일 뿐 1차 규칙이 아니다** — 파일명이 패턴에서 벗어나면 그대로 뚫린다.
+`.gitignore`에 `*service-account*.json`, `gcp-*.json`, `*oauth*.json`, `*-client.json`, `client_secret*.json`, `*api-hub*.json` 방어선이 있어 실수로 저장소 안에 옮겨와도 커밋되지 않는다. 다만 이는 **최후의 안전망일 뿐 1차 규칙이 아니다** — 파일명이 패턴에서 벗어나면 그대로 뚫린다.
 
 > **Why 스크립트는 커밋하는가:** `.claude/analyzer/*.*` 패턴은 폴더 직속 파일(수익 CSV·zip 등 민감 데이터)만 제외한다. `scripts/` 하위는 한 단계 더 들어가 있어 걸리지 않으며, 이는 의도된 설계다. 스크립트에는 비밀값이 없고 경로만 있어 공유해도 안전하며, 버전 관리해야 다른 환경에서 재현할 수 있다.
 
@@ -228,6 +230,53 @@ node .claude/analyzer/scripts/bigquery.js --sql="
 - **애드센스 통화는 계정 설정을 따릅니다.** 응답 헤더의 `currencyCode`로 확인하세요(현재 USD). 대시보드 표시 통화와 다르면 환율 차이로 숫자가 어긋나 보입니다.
 - **BigQuery는 스캔량에 과금됩니다.** 매월 1TiB까지 무료이고, 쿼리마다 테이블당 최소 10MB가 청구됩니다([BigQuery 가격](https://cloud.google.com/bigquery/pricing#on_demand_pricing)). `events_*`는 반드시 `_TABLE_SUFFIX`로 기간을 좁히고, 큰 쿼리는 `--dry`로 먼저 확인합니다. `bigquery.js`는 기본 1GB를 넘으면 실행 자체를 거부합니다(`--max-gb`로 조정).
 - **BigQuery로 표준 지표를 다시 세지 마세요.** 사용자·세션 수는 GA4 화면(Data API)과 계산 방식이 달라 어긋날 수 있습니다. 표준 지표는 `ga4.js`, 원본 이벤트 분석만 `bigquery.js`로 합니다.
+
+## 네이버 API HUB 연동
+
+네이버 데이터랩 검색어 트렌드를 API로 조회합니다. GA4·Search Console이 **우리 사이트에 들어온 유입**을 보여준다면, 데이터랩은 **사이트 밖 네이버 시장 전체의 검색 수요**를 보여줍니다. 둘을 함께 봐야 놓친 수요를 찾고, 유입 변화가 시장 탓인지 사이트 탓인지 가를 수 있습니다. 값을 읽는 법은 `metrics-analysis` 스킬의 `references/interpretation.md`가 원본입니다.
+
+> **Why API HUB인가:** 네이버 개발자센터의 데이터랩 API는 2026-07-31부터 신규 신청이 막혔고 네이버 클라우드 플랫폼의 API HUB로 이관됐습니다([API HUB 개요](https://guide.ncloud-docs.com/docs/apihub-overview), [검색어 트렌드 API](https://api.ncloud-docs.com/docs/naver-api-hub-search-trend)). 개발자센터 문서의 엔드포인트·헤더로는 새 키를 쓸 수 없습니다.
+
+### 데이터랩 사전 준비 (최초 1회, 사람이 직접)
+
+1. **네이버 클라우드 플랫폼 콘솔 → API HUB에서 검색어 트렌드 상품 신청** 후 Client ID·Client Secret 발급
+2. **키 파일을 저장소 밖에 배치**
+
+```bash
+cat > ~/.config/poke-korea/naver-api-hub.json <<'EOF'
+{ "clientId": "<Client ID>", "clientSecret": "<Client Secret>" }
+EOF
+chmod 600 ~/.config/poke-korea/naver-api-hub.json
+```
+
+### 데이터랩 사용법
+
+```bash
+# 그룹 5개 이하 — 한 번에 조회
+node .claude/analyzer/scripts/naver-datalab.js \
+  --group="카드:포켓몬 카드,포켓몬카드" --group="GO:포켓몬고,포켓몬 GO"
+
+# 그룹 5개 초과 — 기준 그룹을 모든 호출에 넣어 크기를 맞춘다
+node .claude/analyzer/scripts/naver-datalab.js \
+  --anchor="도감:포켓몬 도감,포켓몬도감" --groups=/tmp/groups.json --unit=month
+```
+
+그룹 파일은 `{ "이름": ["키워드", ...] }` 형식입니다. 옵션 전체는 스크립트 상단 주석에 있습니다.
+
+> **Why 기준 그룹이 필수인가:** 데이터랩 값은 요청마다 그 안의 최댓값을 100으로 다시 매긴 상대 지수라, 호출이 다르면 숫자를 그대로 비교할 수 없습니다. 한 호출에 그룹은 5개까지라서 그보다 많이 비교하려면 모든 호출에 같은 기준 그룹을 넣고 그 합계 비율로 크기를 맞춰야 합니다. 스크립트는 기준 그룹 없이 5개를 넘기면 실행을 거부합니다.
+
+### 데이터랩 설정값
+
+| 항목 | 기본값 | 환경변수·옵션 |
+| --- | --- | --- |
+| API HUB 키 | `~/.config/poke-korea/naver-api-hub.json` | `NAVER_API_HUB_KEY_PATH` |
+| 기간 | 1년 전 ~ 어제 | `--start`, `--end` (2016-01-01부터) |
+| 단위 | `week` | `--unit=date\|week\|month` |
+| 호출 한도 | 월 50,000건 (일일 한도 없음, 콘솔 표시 기준) | — |
+
+### Google 트렌드는 지원하지 않는다
+
+Google 트렌드는 일반 공개 공식 API가 없고(알파 API는 승인제), 비공식 explore 엔드포인트는 자동 요청을 429로 막습니다. 스크립트로 붙이지 않습니다 — 필요하면 사람이 웹 화면에서 확인합니다.
 
 ## 활용 사례
 
