@@ -88,6 +88,9 @@ export const generateDetailMetadata = ({
   const title = getSeoTitle({
     pokemonName: pokemonNameByType,
     pokemonNumber: pokemonDetail.number,
+    activeType,
+    activeIndex,
+    isShiny,
   })
 
   const canonicalUrl = getSeoCanonicalUrl({
