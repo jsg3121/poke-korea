@@ -33,18 +33,21 @@ tags: [seo]
 
 | 파일 | 변경 |
 | --- | --- |
-| `src/modules/generateDetailSeoMetaData.module.ts` | `getSeoTitle`이 폼·이로치 정보를 받아 실험군에만 키워드를 붙인다 |
-| `src/app/detail/[pokemonId]/(form)/modules/generateMetadata.ts` | `getSeoTitle`에 `activeType`·`activeIndex`·`isShiny` 전달 |
+| `src/modules/generateDetailSeoMetaData.module.ts` | `getSeoTitle`이 폼·이로치·진화 정보를 받아 실험군에만 키워드를 붙인다 |
+| `src/app/detail/[pokemonId]/(form)/modules/generateMetadata.ts` | `getSeoTitle`에 `activeType`·`activeIndex`·`isShiny`·`isEvolution` 전달, OG·Twitter title을 `title` 기반으로 생성 |
 
 ### 실험군과 대조군
 
 | 그룹 | 조건 | title 예시 |
 | --- | --- | --- |
 | 실험군 | 기본 폼, 일반 색상, **짝수** 도감번호 | `No. 6 리자몽 약점·종족값·진화 - 포케 코리아` |
+| 실험군 (진화 없음) | 위 조건 + 진화 정보 없음 | `No. 128 켄타로스 약점·종족값 - 포케 코리아` |
 | 대조군 | 기본 폼, 일반 색상, **홀수** 도감번호 | `No. 445 한카리아스 - 포케 코리아` (기존 유지) |
-| 실험 제외 | 메가진화·리전폼·거다이맥스·폼 변경·이로치 | 기존 유지 |
+| 실험 제외 | 메가진화·리전폼·거다이맥스·폼 변경(`/form/1` 이상)·이로치 | 기존 유지 |
 
-OG·Twitter title은 검색 결과 실험과 관계가 없어 바꾸지 않았다.
+`/detail/N/form`·`/form/0`은 기본 폼과 같은 생성 경로라 실험군 title을 받는다. canonical이 `/detail/N`으로 모이므로 측정에는 영향이 없다.
+
+OG·Twitter title도 `<title>`과 같은 값으로 맞췄다. Google은 og:title과 heading도 검색 결과 제목 후보로 쓰기 때문에, `<title>`에만 키워드가 있으면 키워드를 뺀 형태로 제목이 다시 쓰일 수 있다([Google 제목 링크 문서](https://developers.google.com/search/docs/appearance/title-link)). 실험군이 아닌 페이지는 `title`이 기존 값과 같아 OG title도 그대로다.
 
 ## ⚠️ 구현 시 고려한 점
 
@@ -56,16 +59,28 @@ OG·Twitter title은 검색 결과 실험과 관계가 없어 바꾸지 않았�
 
 이로치·메가 등은 검색어 패턴이 달라(이로치 검색 CTR 2.5%) 섞이면 효과 판정이 흐려지므로 실험에서 뺐다. 문구는 이름을 앞에 두는 안도 검토했으나, 바뀌는 부분이 가장 적은 "기존 형식 + 키워드"를 택했다.
 
+진화하지 않는 짝수 포켓몬(로컬 DB 기준 512종 중 94종)에 "진화"를 붙이면 title과 본문이 어긋나 Google이 제목을 다시 쓸 가능성이 커진다. 실험 문구가 두 가지로 갈리는 비용을 감수하고 이들에는 "약점·종족값"만 붙였다.
+
 ## 🔍 검증
 
-- `tsc --noEmit` 통과
-- 변경 파일 ESLint·Prettier 통과
-- 실제 배포 후 페이지 title은 확인하지 않았다 — 배포 후 짝수·홀수 상세 페이지 각 1개씩 `<title>` 확인 필요
+- `tsc --noEmit`, 변경 파일 ESLint·Prettier 통과
+- `npm run build:docs` 통과
+- QA 종합 검증(qa-orchestrator): 차단 0건. E2E 6개 흐름(짝수·홀수 번호, 이로치 토글, 메가 전환·복귀, region·gigantamax·mega·`/form/1` 직접 진입, `?shinyMode=shiny` 직접 진입) × mobile·desktop 12건 통과
+- 진화 없음 분기와 OG title 정렬은 QA 이후 반영해, 개발 서버 응답 HTML로 `<title>`·og:title을 확인했다 (E2E 재실행은 하지 않음)
+
+| 경로 | `<title>` = og:title |
+| --- | --- |
+| `/detail/6` | `No. 6 리자몽 약점·종족값·진화 - 포케 코리아` |
+| `/detail/128` | `No. 128 켄타로스 약점·종족값 - 포케 코리아` |
+| `/detail/445` | `No. 445 한카리아스 - 포케 코리아` |
+| `/detail/6/mega` | `No. 6 메가리자몽X - 포케 코리아` |
+| `/detail/6?shinyMode=shiny` | `No. 6 리자몽 이로치 - 포케 코리아` |
 
 ## 📌 후속 관찰 대상
 
 - **측정 시점**: 배포 후 4주 + Search Console 확정 지연 3일
 - **비교 방법**: `search-console.js --dim=page,query`로 `/detail/{번호}` 기본 URL만 골라 짝수·홀수 그룹의 이름 검색 CTR·평균 순위를 비교한다
 - **사전 동질성 확인**: 배포 전 4주도 같은 방식으로 조회해 두 그룹이 원래 비슷했는지 먼저 본다
-- Google은 title을 검색 결과에서 다시 쓰기도 하므로 효과가 작게 나올 수 있다([Google 제목 링크 문서](https://developers.google.com/search/docs/appearance/title-link))
+- **제목 노출 확인**: 실험군 검색 결과에 키워드가 실제로 보이는지 표본으로 확인한다. Google이 제목을 다시 써서 키워드가 빠졌다면 CTR 차이를 title 효과로 해석하지 않는다
+- 진화 있음·없음 문구는 실험군 안에서 따로 집계해 본다
 - 실험군 결과가 좋으면 홀수 번호에도 적용하고, 나쁘거나 차이가 없으면 분기를 제거한다
