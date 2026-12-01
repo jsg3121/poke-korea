@@ -27,6 +27,7 @@ type GetSeoTitleParams = {
   activeType: TActiveType
   activeIndex: number
   isShiny: boolean
+  isEvolution: boolean
 }
 type GetSeoTitleFn = (params: GetSeoTitleParams) => string
 
@@ -116,6 +117,7 @@ export const getPokemonNameByType: GetPokemonNameByTypeFn = ({
  * @param activeType 현재 활성 폼
  * @param activeIndex 활성 폼 인덱스
  * @param isShiny 이로치 여부
+ * @param isEvolution 진화 정보 보유 여부. 없으면 키워드에서 진화를 뺀다
  */
 export const getSeoTitle: GetSeoTitleFn = ({
   pokemonName,
@@ -123,6 +125,7 @@ export const getSeoTitle: GetSeoTitleFn = ({
   activeType,
   activeIndex,
   isShiny,
+  isEvolution,
 }) => {
   const baseTitle = `No. ${pokemonNumber} ${pokemonName}`
   const isKeywordTitleGroup =
@@ -131,7 +134,10 @@ export const getSeoTitle: GetSeoTitleFn = ({
     !isShiny &&
     pokemonNumber % 2 === 0
 
-  return isKeywordTitleGroup ? `${baseTitle} 약점·종족값·진화` : baseTitle
+  if (!isKeywordTitleGroup) return baseTitle
+
+  const keyword = isEvolution ? '약점·종족값·진화' : '약점·종족값'
+  return `${baseTitle} ${keyword}`
 }
 
 const getDetailFormKeyword = (

@@ -91,6 +91,7 @@ export const generateDetailMetadata = ({
     activeType,
     activeIndex,
     isShiny,
+    isEvolution: pokemonDetail.isEvolution,
   })
 
   const canonicalUrl = getSeoCanonicalUrl({
@@ -126,7 +127,7 @@ export const generateDetailMetadata = ({
     openGraph: {
       type: 'website',
       url: canonicalUrl,
-      title: `No. ${pokemonDetail.number} ${pokemonNameByType} - 포케 코리아`,
+      title: `${title} - 포케 코리아`,
       description,
       locale: 'ko_KR',
       siteName: '포케 코리아',
@@ -150,7 +151,7 @@ export const generateDetailMetadata = ({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `No. ${pokemonDetail.number} ${pokemonNameByType} - 포케 코리아`,
+      title: `${title} - 포케 코리아`,
       description,
       images: [ogImages.large],
     },
