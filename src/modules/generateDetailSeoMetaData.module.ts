@@ -24,6 +24,10 @@ type GetPokemonNameByTypeFn = (params: GetPokemonNameByTypeParams) => string
 type GetSeoTitleParams = {
   pokemonNumber: number
   pokemonName: string
+  activeType: TActiveType
+  activeIndex: number
+  isShiny: boolean
+  isEvolution: boolean
 }
 type GetSeoTitleFn = (params: GetSeoTitleParams) => string
 
@@ -106,9 +110,34 @@ export const getPokemonNameByType: GetPokemonNameByTypeFn = ({
 }
 
 /**
+ * 상세 페이지 title. 기본 폼·일반 색상의 짝수 도감번호에만 검색 키워드를 붙인다.
+ * @remarks 홀수 번호를 같은 기간의 대조군으로 남겨 계절·게임 이벤트 영향을 상쇄하고 CTR을 비교하기 위해 짝수/홀수로 나눈다.
+ * @param pokemonNumber 포켓몬 도감 번호
+ * @param pokemonName 타입별 변환된 포켓몬 이름
+ * @param activeType 현재 활성 폼
+ * @param activeIndex 활성 폼 인덱스
+ * @param isShiny 이로치 여부
+ * @param isEvolution 진화 정보 보유 여부. 없으면 키워드에서 진화를 뺀다
  */
-export const getSeoTitle: GetSeoTitleFn = ({ pokemonName, pokemonNumber }) => {
-  return `No. ${pokemonNumber} ${pokemonName}`
+export const getSeoTitle: GetSeoTitleFn = ({
+  pokemonName,
+  pokemonNumber,
+  activeType,
+  activeIndex,
+  isShiny,
+  isEvolution,
+}) => {
+  const baseTitle = `No. ${pokemonNumber} ${pokemonName}`
+  const isKeywordTitleGroup =
+    activeType === 'normal' &&
+    activeIndex === 0 &&
+    !isShiny &&
+    pokemonNumber % 2 === 0
+
+  if (!isKeywordTitleGroup) return baseTitle
+
+  const keyword = isEvolution ? '약점·종족값·진화' : '약점·종족값'
+  return `${baseTitle} ${keyword}`
 }
 
 const getDetailFormKeyword = (
