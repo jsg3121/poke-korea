@@ -65,6 +65,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
+      url: 'https://poke-korea.com/nature',
+      lastModified: BUILD_TIME,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
       url: 'https://poke-korea.com/quiz',
       lastModified: BUILD_TIME,
       changeFrequency: 'daily',
