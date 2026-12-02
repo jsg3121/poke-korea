@@ -5,6 +5,7 @@ import { ReactNode } from 'react'
 import AbilityIcon from '~/assets/icons/ability.svg'
 import ChampionsIcon from '~/assets/icons/champions.svg'
 import MovesListIcon from '~/assets/icons/movesList.svg'
+import NatureIcon from '~/assets/icons/nature.svg'
 import PokeballIcon from '~/assets/icons/pokeball.svg'
 import QuizIcon from '~/assets/icons/quiz.svg'
 import TypeEffectivenessIcon from '~/assets/icons/typeEffectiveness.svg'
@@ -45,6 +46,12 @@ const HUB_LINKS: HubLink[] = [
     icon: <AbilityIcon />,
   },
   {
+    href: '/nature',
+    title: '포켓몬 성격표',
+    description: '성격별 능력치 보정 한눈에',
+    icon: <NatureIcon />,
+  },
+  {
     href: `/champions/${CHAMPIONS_DEFAULT_FORMAT_SLUG}`,
     title: '챔피언스',
     description: '대회 메타·티어 리스트',
@@ -68,7 +75,7 @@ const HomeHubLinks = () => {
         무엇을 찾고 계신가요?
       </SectionHeading>
 
-      <div className="mt-4 grid grid-cols-2 gap-4 desktop:grid-cols-3">
+      <div className="mt-4 grid grid-cols-2 gap-4 desktop:grid-cols-3 [&>:first-child]:col-span-full">
         {HUB_LINKS.map((hub) => (
           <HubLinkCard
             key={hub.href}
