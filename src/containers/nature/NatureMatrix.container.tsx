@@ -3,7 +3,7 @@ import {
   NATURE_STAT_ORDER,
   NatureKey,
   NATURES,
-} from '~/constants/nature'
+} from './shared/nature.constants'
 
 const NATURE_MATRIX: ReadonlyArray<ReadonlyArray<NatureKey>> = [
   ['hardy', 'lonely', 'adamant', 'naughty', 'brave'],
@@ -50,12 +50,13 @@ const NatureMatrix = () => {
           </caption>
           <thead>
             <tr>
-              <td
-                aria-hidden="true"
-                className="sticky left-0 z-10 min-w-20 whitespace-nowrap border-b border-r border-solid border-primary-2 bg-primary-2 p-1 text-center text-2xs leading-tight text-white desktop:min-w-24 desktop:text-xs"
-              >
-                <span className="block">하락 ▼ →</span>
-                <span className="block">상승 ▲ ↓</span>
+              <td className="sticky left-0 z-10 min-w-20 whitespace-nowrap border-b border-r border-solid border-primary-2 bg-primary-2 p-1 text-center text-2xs leading-tight text-white desktop:min-w-24 desktop:text-xs">
+                <span aria-hidden="true" className="block">
+                  하락 ▼ →
+                </span>
+                <span aria-hidden="true" className="block">
+                  상승 ▲ ↓
+                </span>
               </td>
               {NATURE_STAT_ORDER.map((stat) => (
                 <th

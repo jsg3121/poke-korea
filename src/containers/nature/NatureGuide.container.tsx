@@ -1,4 +1,4 @@
-import { NATURES } from '~/constants/nature'
+import { NATURES } from './shared/nature.constants'
 
 const HEADING_CLASS =
   'mb-4 border-b border-solid border-primary-4 pb-3 text-xl desktop:text-3xl font-semibold text-primary-4 leading-tight'
@@ -47,8 +47,8 @@ const NatureGuide = () => {
           </li>
           <li className={ITEM_CLASS}>
             <b>변함없는돌</b>: 부모 포켓몬에게 지니게 하고 알을 얻으면 그 부모의
-            성격이 자식에게 유전돼요. 블랙2·화이트2부터는 확정으로 유전되고, 그
-            이전 작품에서는 확률로 유전돼요.
+            성격이 자식에게 유전돼요. 에메랄드부터 블랙·화이트까지는 확률로,
+            블랙2·화이트2부터는 확정으로 유전돼요.
           </li>
           <li className={ITEM_CLASS}>
             <b>민트</b>: 소드·실드부터 등장한 민트를 먹이면 성격 이름은 그대로

@@ -1,4 +1,4 @@
-import { NATURE_STAT_LABEL, NATURES } from '~/constants/nature'
+import { NATURE_STAT_LABEL, NATURES } from './shared/nature.constants'
 
 const HEADER_CELL_CLASS =
   'h-10 break-keep border-b border-solid border-primary-2 bg-primary-3 px-3 text-left align-middle text-xs text-primary-1 desktop:text-sm'
