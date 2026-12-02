@@ -21,7 +21,7 @@ const NatureCta = () => {
     >
       <h2
         id="nature-cta-heading"
-        className="mb-4 text-lg desktop:text-xl font-bold text-primary-4"
+        className="mb-4 text-lg desktop:text-xl font-bold text-white"
       >
         다음에는 어떤 걸 해볼까요?
       </h2>
