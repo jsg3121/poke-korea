@@ -9,6 +9,7 @@ import {
   GetChampionsPokemonListQueryVariables,
 } from '~/graphql/typeGenerated'
 import {
+  getFormatShortLabel,
   parseFormatSlug,
   resolveFormatEnum,
 } from '~/utils/championsFormat.util'
@@ -114,7 +115,7 @@ const ChampionsFormatListPage = async ({ params, searchParams }: PageProps) => {
       {
         '@type': 'ListItem',
         position: 2,
-        name: '챔피언스',
+        name: `챔피언스 ${getFormatShortLabel(formatSlug)}`,
         item: `https://poke-korea.com/champions/${formatSlug}`,
       },
       {
