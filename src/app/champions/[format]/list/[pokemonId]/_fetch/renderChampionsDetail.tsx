@@ -4,6 +4,7 @@ import { getChampionsDetailJsonLd } from '~/constants/championsJsonLd'
 import {
   buildChampionsDetailHref,
   ChampionsFormatSlug,
+  getFormatShortLabel,
   parseFormatSlug,
   resolveFormatEnum,
 } from '~/utils/championsFormat.util'
@@ -63,10 +64,11 @@ export const renderChampionsDetail = async ({
   )
   const webPageJsonLd = getChampionsDetailJsonLd({
     formatSlug,
+    formatLabel: getFormatShortLabel(formatSlug),
     pokemonName,
     detailPath,
-    name: buildDetailTitle(detail.pokemon),
-    description: buildDetailDescription(detail.pokemon, meta),
+    name: buildDetailTitle(detail.pokemon, formatSlug),
+    description: buildDetailDescription(detail.pokemon, meta, formatSlug),
     imageUrl: ogImages.large,
     dateModified: meta?.updatedAt,
     entityInfo: {

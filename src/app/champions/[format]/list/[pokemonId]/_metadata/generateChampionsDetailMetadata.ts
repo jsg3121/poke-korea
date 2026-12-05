@@ -12,6 +12,8 @@ import {
 import {
   buildChampionsDetailHref,
   ChampionsFormatSlug,
+  getFormatLabel,
+  getFormatShortLabel,
   resolveFormatEnum,
 } from '~/utils/championsFormat.util'
 import { initializeApollo } from '~/modules/apolloClient.module'
@@ -48,23 +50,28 @@ const getMetaHighlight = (meta: DetailMeta): string | null => {
   return topMove ? `인기 기술 ${topMove}` : `${topAbility} 특성`
 }
 
-export const buildDetailTitle = (pokemon: DetailPokemon): string => {
-  return `${pokemon.name} 챔피언스 도감 - 스탯·기술·특성`
+export const buildDetailTitle = (
+  pokemon: DetailPokemon,
+  formatSlug: ChampionsFormatSlug,
+): string => {
+  return `${pokemon.name} 챔피언스 ${getFormatShortLabel(formatSlug)} 도감 - 스탯·기술·특성`
 }
 
 export const buildDetailDescription = (
   pokemon: DetailPokemon,
   meta: DetailMeta,
+  formatSlug: ChampionsFormatSlug,
 ): string => {
   const typesText = getKoreanTypesText(pokemon.types)
+  const formatLabel = getFormatLabel(formatSlug)
   const metaHighlight = getMetaHighlight(meta)
 
   if (metaHighlight) {
-    return `${typesText} 타입 ${pokemon.name} 챔피언스 정보. ${metaHighlight}, 추천 파트너·스탯 확인.`
+    return `${typesText} 타입 ${pokemon.name} 챔피언스 ${formatLabel} 정보. ${metaHighlight}, 추천 파트너·스탯 확인.`
   }
 
   const statHighlight = getStatHighlights(pokemon.stats)
-  return `${typesText} 타입 ${pokemon.name} 챔피언스 정보. ${statHighlight} 등 스탯·기술·특성 확인.`
+  return `${typesText} 타입 ${pokemon.name} 챔피언스 ${formatLabel} 정보. ${statHighlight} 등 스탯·기술·특성 확인.`
 }
 
 export function getOgImageUrls(
@@ -142,8 +149,8 @@ export const generateChampionsDetailMetadata = async ({
     }
   }
 
-  const title = buildDetailTitle(pokemon)
-  const description = buildDetailDescription(pokemon, detail?.meta)
+  const title = buildDetailTitle(pokemon, formatSlug)
+  const description = buildDetailDescription(pokemon, detail?.meta, formatSlug)
 
   const ogImages = getOgImageUrls(
     pokemon.pokemonNumber,
