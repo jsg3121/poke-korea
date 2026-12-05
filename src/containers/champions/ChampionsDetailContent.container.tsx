@@ -63,6 +63,14 @@ const ChampionsDetailContent = ({
 
   const relationType = calculateRelationType(pokemon.types)
 
+  const abilityIdByName = new Map(
+    pokemon.abilities.map((ability) => [ability.name, ability.abilityId]),
+  )
+  const topAbilityItems = (meta?.topAbilities ?? []).map((ability) => {
+    const abilityId = abilityIdByName.get(ability.name)
+    return abilityId ? { ...ability, href: `/ability/${abilityId}` } : ability
+  })
+
   const gradientStyle =
     backgroundColor.length === 1
       ? { backgroundColor: backgroundColor[0] }
@@ -193,10 +201,7 @@ const ChampionsDetailContent = ({
               <div className="bg-primary-4 border-2 border-solid border-primary-1 rounded-xl shadow-[0_0_0px_3px_var(--color-primary-4)] p-4 space-y-3">
                 <ChampionsMetaList title="인기 기술" items={meta.topMoves} />
                 <ChampionsMetaList title="인기 도구" items={meta.topItems} />
-                <ChampionsMetaList
-                  title="인기 특성"
-                  items={meta.topAbilities}
-                />
+                <ChampionsMetaList title="인기 특성" items={topAbilityItems} />
                 <ChampionsPartnerList
                   title="추천 파트너"
                   items={meta.topPartners}
