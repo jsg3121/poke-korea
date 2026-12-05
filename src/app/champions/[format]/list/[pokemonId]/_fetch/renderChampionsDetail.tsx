@@ -4,11 +4,17 @@ import { getChampionsDetailJsonLd } from '~/constants/championsJsonLd'
 import {
   buildChampionsDetailHref,
   ChampionsFormatSlug,
+  getFormatShortLabel,
   parseFormatSlug,
   resolveFormatEnum,
 } from '~/utils/championsFormat.util'
 import ChampionsDetail from '~/views/champions/ChampionsDetail.view'
 
+import {
+  buildDetailDescription,
+  buildDetailTitle,
+  getOgImageUrls,
+} from '../_metadata/generateChampionsDetailMetadata'
 import { fetchChampionsDetail } from './fetchChampionsDetail'
 
 interface RenderArgs {
@@ -51,12 +57,20 @@ export const renderChampionsDetail = async ({
   })
   const pokemonName = detail.pokemon.name
   const meta = detail.meta
+  const ogImages = getOgImageUrls(
+    detail.pokemon.pokemonNumber,
+    detail.pokemon.formType ?? 'normal',
+    detail.pokemon.formIndex ?? 0,
+  )
   const webPageJsonLd = getChampionsDetailJsonLd({
     formatSlug,
+    formatLabel: getFormatShortLabel(formatSlug),
     pokemonName,
     detailPath,
-    name: `${pokemonName} 챔피언스 도감`,
-    description: `${pokemonName} 챔피언스 메타 정보 — 추천 기술·도구·특성, 스탯을 확인하세요.`,
+    name: buildDetailTitle(detail.pokemon, formatSlug),
+    description: buildDetailDescription(detail.pokemon, meta, formatSlug),
+    imageUrl: ogImages.large,
+    dateModified: meta?.updatedAt,
     entityInfo: {
       stats: detail.pokemon.stats,
       tier: meta?.tier,

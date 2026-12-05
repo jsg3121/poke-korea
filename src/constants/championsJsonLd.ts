@@ -69,11 +69,13 @@ interface ChampionsEntityInfo {
 
 interface ChampionsDetailJsonLdParams {
   formatSlug: string
+  formatLabel: string
   pokemonName: string
   detailPath: string
   name: string
   description: string
   imageUrl?: string
+  dateModified?: string | null
   entityInfo?: ChampionsEntityInfo
 }
 
@@ -107,11 +109,13 @@ const buildChampionsMainEntity = (
 
 export const getChampionsDetailJsonLd = ({
   formatSlug,
+  formatLabel,
   pokemonName,
   detailPath,
   name,
   description,
   imageUrl,
+  dateModified,
   entityInfo,
 }: ChampionsDetailJsonLdParams) => {
   const url = `${SITE_URL}${detailPath}`
@@ -123,6 +127,7 @@ export const getChampionsDetailJsonLd = ({
     description,
     url,
     inLanguage: 'ko-KR',
+    ...(dateModified ? { dateModified } : {}),
     isPartOf: {
       '@type': 'WebSite',
       name: SITE_NAME,
@@ -143,7 +148,7 @@ export const getChampionsDetailJsonLd = ({
         {
           '@type': 'ListItem',
           position: 2,
-          name: '챔피언스',
+          name: `챔피언스 ${formatLabel}`,
           item: `${SITE_URL}/champions/${formatSlug}`,
         },
         {

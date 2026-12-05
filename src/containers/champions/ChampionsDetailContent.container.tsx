@@ -1,6 +1,9 @@
 import { CHAMPIONS_SLOTS } from '~/constants/adSense'
 import { ChampionsPokemonDetailFragment } from '~/graphql/typeGenerated'
-import { ChampionsFormatSlug } from '~/utils/championsFormat.util'
+import {
+  ChampionsFormatSlug,
+  getFormatShortLabel,
+} from '~/utils/championsFormat.util'
 import { imageMode } from '~/modules/buildMode.module'
 import {
   getBackgroundColor,
@@ -99,7 +102,7 @@ const ChampionsDetailContent = ({
                 href={`/champions/${formatSlug}`}
                 className="hover:text-black-2 transition-colors break-keep"
               >
-                챔피언스
+                챔피언스 {getFormatShortLabel(formatSlug)}
               </IntentLink>
             </li>
             <li className="text-black-2/50">/</li>
