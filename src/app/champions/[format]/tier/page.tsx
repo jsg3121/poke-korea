@@ -14,6 +14,7 @@ import {
 import {
   buildChampionsDetailHref,
   ChampionsFormatSlug,
+  getFormatShortLabel,
   parseFormatSlug,
   resolveFormatEnum,
 } from '~/utils/championsFormat.util'
@@ -108,7 +109,7 @@ const ChampionsFormatTierPage = async ({ params }: PageProps) => {
       {
         '@type': 'ListItem',
         position: 2,
-        name: '챔피언스',
+        name: `챔피언스 ${getFormatShortLabel(formatSlug)}`,
         item: `https://poke-korea.com/champions/${formatSlug}`,
       },
       {
