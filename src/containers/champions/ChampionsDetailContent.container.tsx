@@ -1,11 +1,16 @@
 import { CHAMPIONS_SLOTS } from '~/constants/adSense'
 import { ChampionsPokemonDetailFragment } from '~/graphql/typeGenerated'
-import { ChampionsFormatSlug } from '~/utils/championsFormat.util'
+import {
+  ChampionsFormatSlug,
+  getFormatShortLabel,
+} from '~/utils/championsFormat.util'
 import { imageMode } from '~/modules/buildMode.module'
+import { calculateRelationType } from '~/modules/calculateRelationType.module'
 import {
   getBackgroundColor,
   pokemonNumberFormat,
 } from '~/modules/pokemonCard.module'
+import { buildTypeDetailPath, getTypeLabel } from '~/modules/typeParams.module'
 import ChampionsDetailStatsBanner from '~/components/adSlot/ChampionsDetailStatsBanner.component'
 import ChampionsInContentBanner from '~/components/adSlot/ChampionsInContentBanner.component'
 import ChampionsDetailFormatSwitch from '~/components/champions/ChampionsDetailFormatSwitch.component'
@@ -17,6 +22,7 @@ import Image from '~/components/Image.component'
 import IntentLink from '~/components/link/IntentLink.component'
 import StatBar, { StatBarItem } from '~/components/statBar/StatBar.component'
 import Tag from '~/components/tag/Tag.component'
+import TypeMatchup from '~/components/typeMatchup/TypeMatchup.component'
 
 interface ChampionsDetailContentProps {
   detail: ChampionsPokemonDetailFragment
@@ -57,6 +63,16 @@ const ChampionsDetailContent = ({
     pokemon.formType,
     pokemon.formIndex,
   )
+
+  const relationType = calculateRelationType(pokemon.types)
+
+  const abilityIdByName = new Map(
+    pokemon.abilities.map((ability) => [ability.name, ability.abilityId]),
+  )
+  const topAbilityItems = (meta?.topAbilities ?? []).map((ability) => {
+    const abilityId = abilityIdByName.get(ability.name)
+    return abilityId ? { ...ability, href: `/ability/${abilityId}` } : ability
+  })
 
   const gradientStyle =
     backgroundColor.length === 1
@@ -99,7 +115,7 @@ const ChampionsDetailContent = ({
                 href={`/champions/${formatSlug}`}
                 className="hover:text-black-2 transition-colors break-keep"
               >
-                챔피언스
+                챔피언스 {getFormatShortLabel(formatSlug)}
               </IntentLink>
             </li>
             <li className="text-black-2/50">/</li>
@@ -188,10 +204,7 @@ const ChampionsDetailContent = ({
               <div className="bg-primary-4 border-2 border-solid border-primary-1 rounded-xl shadow-[0_0_0px_3px_var(--color-primary-4)] p-4 space-y-3">
                 <ChampionsMetaList title="인기 기술" items={meta.topMoves} />
                 <ChampionsMetaList title="인기 도구" items={meta.topItems} />
-                <ChampionsMetaList
-                  title="인기 특성"
-                  items={meta.topAbilities}
-                />
+                <ChampionsMetaList title="인기 특성" items={topAbilityItems} />
                 <ChampionsPartnerList
                   title="추천 파트너"
                   items={meta.topPartners}
@@ -222,6 +235,38 @@ const ChampionsDetailContent = ({
               </IntentLink>
             </div>
           )}
+
+          <section
+            aria-labelledby="champions-type-matchup"
+            className="mt-4 desktop:mt-6 bg-primary-4 border-2 border-solid border-primary-1 rounded-xl shadow-[0_0_0px_3px_var(--color-primary-4)] p-4"
+          >
+            <h2
+              id="champions-type-matchup"
+              className="mb-3 text-lg desktop:text-xl font-extrabold text-primary-1"
+            >
+              타입 상성
+            </h2>
+            <TypeMatchup
+              quad={relationType.quad}
+              double={relationType.double}
+              half={relationType.half}
+              quarter={relationType.quarter}
+              zero={relationType.zero}
+            />
+            <ul className="mt-4 flex flex-wrap justify-end gap-x-4 gap-y-1">
+              {pokemon.types.map((type) => (
+                <li key={type}>
+                  <IntentLink
+                    href={buildTypeDetailPath(type)}
+                    className="inline-block py-1 text-xs desktop:text-sm text-primary-1 underline underline-offset-2 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-1"
+                  >
+                    {getTypeLabel(type)} 타입 상성 자세히 보기{' '}
+                    <span aria-hidden="true">→</span>
+                  </IntentLink>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
 
