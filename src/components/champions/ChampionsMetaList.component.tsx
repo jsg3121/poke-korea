@@ -35,7 +35,7 @@ const ChampionsMetaList = ({ title, items }: ChampionsMetaListProps) => {
                 {item.href ? (
                   <IntentLink
                     href={item.href}
-                    className="font-medium text-primary-1 break-keep underline underline-offset-2 hover:text-primary-2 transition-colors"
+                    className="font-medium text-primary-1 break-keep underline underline-offset-2 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-1"
                   >
                     {item.name}
                   </IntentLink>

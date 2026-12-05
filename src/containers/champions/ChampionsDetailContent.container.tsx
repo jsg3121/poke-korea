@@ -258,9 +258,10 @@ const ChampionsDetailContent = ({
                 <li key={type}>
                   <IntentLink
                     href={buildTypeDetailPath(type)}
-                    className="text-xs desktop:text-sm text-primary-2 hover:text-primary-1 underline underline-offset-2 transition-colors"
+                    className="inline-block py-1 text-xs desktop:text-sm text-primary-1 underline underline-offset-2 hover:decoration-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-1"
                   >
-                    {getTypeLabel(type)} 타입 상성 자세히 보기 →
+                    {getTypeLabel(type)} 타입 상성 자세히 보기{' '}
+                    <span aria-hidden="true">→</span>
                   </IntentLink>
                 </li>
               ))}
