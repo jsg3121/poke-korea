@@ -2,10 +2,12 @@ import { CHAMPIONS_SLOTS } from '~/constants/adSense'
 import { ChampionsPokemonDetailFragment } from '~/graphql/typeGenerated'
 import { ChampionsFormatSlug } from '~/utils/championsFormat.util'
 import { imageMode } from '~/modules/buildMode.module'
+import { calculateRelationType } from '~/modules/calculateRelationType.module'
 import {
   getBackgroundColor,
   pokemonNumberFormat,
 } from '~/modules/pokemonCard.module'
+import { buildTypeDetailPath, getTypeLabel } from '~/modules/typeParams.module'
 import ChampionsDetailStatsBanner from '~/components/adSlot/ChampionsDetailStatsBanner.component'
 import ChampionsInContentBanner from '~/components/adSlot/ChampionsInContentBanner.component'
 import ChampionsDetailFormatSwitch from '~/components/champions/ChampionsDetailFormatSwitch.component'
@@ -17,6 +19,7 @@ import Image from '~/components/Image.component'
 import IntentLink from '~/components/link/IntentLink.component'
 import StatBar, { StatBarItem } from '~/components/statBar/StatBar.component'
 import Tag from '~/components/tag/Tag.component'
+import TypeMatchup from '~/components/typeMatchup/TypeMatchup.component'
 
 interface ChampionsDetailContentProps {
   detail: ChampionsPokemonDetailFragment
@@ -57,6 +60,8 @@ const ChampionsDetailContent = ({
     pokemon.formType,
     pokemon.formIndex,
   )
+
+  const relationType = calculateRelationType(pokemon.types)
 
   const gradientStyle =
     backgroundColor.length === 1
@@ -222,6 +227,37 @@ const ChampionsDetailContent = ({
               </IntentLink>
             </div>
           )}
+
+          <section
+            aria-labelledby="champions-type-matchup"
+            className="mt-4 desktop:mt-6 bg-primary-4 border-2 border-solid border-primary-1 rounded-xl shadow-[0_0_0px_3px_var(--color-primary-4)] p-4"
+          >
+            <h2
+              id="champions-type-matchup"
+              className="mb-3 text-lg desktop:text-xl font-extrabold text-primary-1"
+            >
+              타입 상성
+            </h2>
+            <TypeMatchup
+              quad={relationType.quad}
+              double={relationType.double}
+              half={relationType.half}
+              quarter={relationType.quarter}
+              zero={relationType.zero}
+            />
+            <ul className="mt-4 flex flex-wrap justify-end gap-x-4 gap-y-1">
+              {pokemon.types.map((type) => (
+                <li key={type}>
+                  <IntentLink
+                    href={buildTypeDetailPath(type)}
+                    className="text-xs desktop:text-sm text-primary-2 hover:text-primary-1 underline underline-offset-2 transition-colors"
+                  >
+                    {getTypeLabel(type)} 타입 상성 자세히 보기 →
+                  </IntentLink>
+                </li>
+              ))}
+            </ul>
+          </section>
         </div>
       </div>
 
