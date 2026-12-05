@@ -1,12 +1,13 @@
 'use client'
 
 import { useEnterViewProgress } from '~/hooks/useEnterViewProgress'
+import IntentLink from '~/components/link/IntentLink.component'
 
 const ENTER_THRESHOLD = 0.25
 
 interface ChampionsMetaListProps {
   title: string
-  items: Array<{ name: string; usageRate: number }>
+  items: Array<{ name: string; usageRate: number; href?: string }>
 }
 
 const formatRate = (value: number, decimals: number) => value.toFixed(decimals)
@@ -31,9 +32,18 @@ const ChampionsMetaList = ({ title, items }: ChampionsMetaListProps) => {
           return (
             <li key={`${item.name}-${index}`} className="space-y-1">
               <div className="flex justify-between gap-2 text-sm">
-                <span className="font-medium text-primary-1 break-keep">
-                  {item.name}
-                </span>
+                {item.href ? (
+                  <IntentLink
+                    href={item.href}
+                    className="font-medium text-primary-1 break-keep underline underline-offset-2 hover:text-primary-2 transition-colors"
+                  >
+                    {item.name}
+                  </IntentLink>
+                ) : (
+                  <span className="font-medium text-primary-1 break-keep">
+                    {item.name}
+                  </span>
+                )}
                 <span
                   className={`shrink-0 font-semibold ${
                     isTop ? 'text-primary-1' : 'text-primary-2'
