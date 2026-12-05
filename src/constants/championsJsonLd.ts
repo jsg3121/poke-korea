@@ -74,6 +74,7 @@ interface ChampionsDetailJsonLdParams {
   name: string
   description: string
   imageUrl?: string
+  dateModified?: string | null
   entityInfo?: ChampionsEntityInfo
 }
 
@@ -112,6 +113,7 @@ export const getChampionsDetailJsonLd = ({
   name,
   description,
   imageUrl,
+  dateModified,
   entityInfo,
 }: ChampionsDetailJsonLdParams) => {
   const url = `${SITE_URL}${detailPath}`
@@ -123,6 +125,7 @@ export const getChampionsDetailJsonLd = ({
     description,
     url,
     inLanguage: 'ko-KR',
+    ...(dateModified ? { dateModified } : {}),
     isPartOf: {
       '@type': 'WebSite',
       name: SITE_NAME,

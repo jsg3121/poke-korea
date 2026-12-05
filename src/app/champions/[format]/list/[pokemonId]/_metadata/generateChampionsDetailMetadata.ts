@@ -48,11 +48,11 @@ const getMetaHighlight = (meta: DetailMeta): string | null => {
   return topMove ? `인기 기술 ${topMove}` : `${topAbility} 특성`
 }
 
-const buildDetailTitle = (pokemon: DetailPokemon): string => {
+export const buildDetailTitle = (pokemon: DetailPokemon): string => {
   return `${pokemon.name} 챔피언스 도감 - 스탯·기술·특성`
 }
 
-const buildDetailDescription = (
+export const buildDetailDescription = (
   pokemon: DetailPokemon,
   meta: DetailMeta,
 ): string => {
@@ -67,7 +67,7 @@ const buildDetailDescription = (
   return `${typesText} 타입 ${pokemon.name} 챔피언스 정보. ${statHighlight} 등 스탯·기술·특성 확인.`
 }
 
-function getOgImageUrls(
+export function getOgImageUrls(
   pokemonNumber: number,
   formType: string,
   formIndex: number,
