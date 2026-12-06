@@ -23,9 +23,9 @@ const HomeTopBanner = () => {
   return (
     <div ref={slotRef} className="w-full max-w-[1280px] h-fit mx-auto">
       <ins
-        className="adsbygoogle block w-[728px] h-[90px] mx-auto"
+        className="adsbygoogle block w-[970px] h-[250px] mx-auto"
         data-ad-client={ADSENSE_CLIENT}
-        data-ad-slot="3998737170"
+        data-ad-slot="8398710550"
       ></ins>
     </div>
   )

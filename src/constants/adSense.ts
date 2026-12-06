@@ -11,7 +11,7 @@ export const DETAIL_INCONTENT_SLOTS = {
   point1Mobile: '3347283833', // 320×100
   // 지점 2 (기술표 후)
   point2Mobile: '3773704957', // 320×100
-  point2Desktop: '3401601641', // 728×90
+  point2Desktop: '1683314302', // 970×250
 } as const
 
 /**
@@ -38,7 +38,6 @@ export const TYPE_DETAIL_SLOTS = {
  */
 export const MOVES_DETAIL_BOTTOM_SLOTS = {
   mobile: '1694602458', // 인아티클
-  desktop: '8946406513', // 인아티클
 } as const
 
 /**
