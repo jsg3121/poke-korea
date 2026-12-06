@@ -8,26 +8,18 @@ const HomeBottomBanner = () => {
   const { slotRef } = useAdSlotEffect()
   const { isMobile } = useDevice()
 
-  if (isMobile) {
-    return (
-      <div ref={slotRef} className="w-full px-4 mx-auto h-fit">
-        <ins
-          className="adsbygoogle block text-center mx-auto"
-          data-ad-layout="in-article"
-          data-ad-format="fluid"
-          data-ad-client={ADSENSE_CLIENT}
-          data-ad-slot="3812792500"
-        ></ins>
-      </div>
-    )
+  if (!isMobile) {
+    return null
   }
 
   return (
-    <div ref={slotRef} className="w-full max-w-[1280px] h-fit mx-auto">
+    <div ref={slotRef} className="w-full px-4 mx-auto h-fit">
       <ins
-        className="adsbygoogle block w-[970px] h-[250px] mx-auto"
+        className="adsbygoogle block text-center mx-auto"
+        data-ad-layout="in-article"
+        data-ad-format="fluid"
         data-ad-client={ADSENSE_CLIENT}
-        data-ad-slot="7641917377"
+        data-ad-slot="3812792500"
       ></ins>
     </div>
   )

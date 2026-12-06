@@ -53,9 +53,7 @@ const MoveDetail = ({
           totalCount={totalCount}
           selectedVersionGroupId={selectedVersionGroupId}
         />
-        <div className="mt-6">
-          <MovesDetailBottomBanner />
-        </div>
+        <MovesDetailBottomBanner />
       </div>
     </>
   )
