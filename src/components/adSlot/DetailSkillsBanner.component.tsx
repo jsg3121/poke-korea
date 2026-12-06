@@ -22,7 +22,7 @@ const DetailSkillsBanner = () => {
         className={
           isMobile
             ? 'adsbygoogle w-[320px] h-[100px] block mx-auto'
-            : 'adsbygoogle w-[728px] h-[90px] block mx-auto'
+            : 'adsbygoogle w-[970px] h-[250px] block mx-auto'
         }
         data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={slot}
