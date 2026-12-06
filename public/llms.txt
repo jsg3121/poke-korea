@@ -1,0 +1,26 @@
+# 포케 코리아
+
+> 포켓몬 도감, 타입 상성 계산기, 기술·특성·성격 정보, 포켓몬 챔피언스 대전 통계를 한국어로 제공하는 비공식 팬 사이트입니다. 닌텐도, 주식회사 포켓몬, 포켓몬코리아 등 공식 권리사와 관계가 없습니다.
+
+## 도감
+
+- [포켓몬 도감](https://poke-korea.com/list): 전 세대 포켓몬 목록, 이름·타입·세대 검색
+- [포켓몬 상세](https://poke-korea.com/detail/1): 종족값, 타입 상성(약점), 진화, 특성, 배우는 기술, 이로치·메가진화·리전폼 정보. 주소는 /detail/전국도감번호 형식
+
+## 도구와 정보
+
+- [타입 상성 계산기](https://poke-korea.com/type-effectiveness): 타입 조합별 공격·방어 배율 계산, 타입별 상세와 포켓몬 GO 배율
+- [기술 목록](https://poke-korea.com/moves): 위력, 명중률, 세대별 변경사항, 배울 수 있는 포켓몬
+- [특성 목록](https://poke-korea.com/ability): 특성 효과와 해당 특성을 가진 포켓몬
+- [성격표](https://poke-korea.com/nature): 성격별 능력치 증감
+- [포켓몬 퀴즈](https://poke-korea.com/quiz): 실루엣·타입·타입 상성·특성 퀴즈
+
+## 포켓몬 챔피언스
+
+- [싱글 배틀](https://poke-korea.com/champions/single): 채택 순위, 티어, 인기 기술·도구·특성, 팀 조합
+- [더블 배틀](https://poke-korea.com/champions/double): 채택 순위, 티어, 인기 기술·도구·특성, 팀 조합
+- [대회 결과](https://poke-korea.com/champions/tournaments): 대회별 상위 입상 팀
+
+## Optional
+
+- [업데이트 기록](https://poke-korea.com/changelog/): 사이트 변경 내역
