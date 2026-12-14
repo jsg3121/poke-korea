@@ -1,5 +1,7 @@
 'use client'
 
+import { useEffect, useState } from 'react'
+
 import { PokemonTypes } from '~/types/pokemonTypes.types'
 import {
   calculateGoDefense,
@@ -47,6 +49,15 @@ const GoTypeCalculatorResult = () => {
   const { mode } = useGameMode()
   useGoCalcTracking(selectTypeList, mode)
 
+  // 문구를 담은 채 새로 삽입된 라이브 리전은 화면 낭독기가 읽지 않으므로
+  // 빈 상태로 마운트한 뒤 다음 작업에서 문구를 채운다.
+  // 클릭으로 마운트되면 effect가 같은 작업 안에서 실행되어 삽입과 구분되지 않는다
+  const [isLiveRegionReady, setIsLiveRegionReady] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLiveRegionReady(true))
+    return () => clearTimeout(timer)
+  }, [])
+
   const groups = calculateGoDefense(selectTypeList)
   const hasSelection = selectTypeList.length > 0
   const selectTypeListKo = selectTypeList
@@ -60,7 +71,7 @@ const GoTypeCalculatorResult = () => {
   return (
     <div className="w-full">
       <p aria-live="polite" className="sr-only">
-        {hasSelection && mode === 'go'
+        {isLiveRegionReady && hasSelection && mode === 'go'
           ? `${selectTypeListKo} 타입 포켓몬고 상성 결과가 표시되었습니다`
           : ''}
       </p>

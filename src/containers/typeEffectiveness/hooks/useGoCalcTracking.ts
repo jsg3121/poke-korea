@@ -23,9 +23,7 @@ export const useGoCalcTracking = (
   const sentTypesRef = useRef(new Set<string>())
   const types = toTypesParam(selectTypeList)
 
-  // 직전 탭·조합 비교를 effect 안의 ref로 하면 StrictMode의 effect 재실행 때
-  // 첫 전환이 사라지므로 렌더 중에 계산한다. GO 패널은 본가에서 전환되는 순간
-  // 처음 마운트되므로 직전 탭은 본가로 시작한다.
+  // effect 재실행에도 판정이 같도록 렌더 중에 비교한다. GO 패널은 본가에서 전환될 때 마운트된다
   const [prev, setPrev] = useState<{ mode: GameMode; types: string }>({
     mode: 'main',
     types,

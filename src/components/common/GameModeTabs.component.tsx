@@ -30,9 +30,8 @@ const GameModeTabsContent = ({
   const goPanelRef = useRef<HTMLDivElement>(null)
   const shouldFocusGoPanelRef = useRef(false)
 
-  const handleChangeMode = (nextMode: GameMode) => {
-    if (nextMode === 'go') setHasOpenedGo(true)
-    setMode(nextMode)
+  if (mode === 'go' && !hasOpenedGo) {
+    setHasOpenedGo(true)
   }
 
   // 안내 버튼이 있던 본가 패널이 숨겨지면 포커스가 사라지므로 GO 패널로 옮긴다
@@ -55,7 +54,7 @@ const GameModeTabsContent = ({
 
   const handleClickGoHint = () => {
     shouldFocusGoPanelRef.current = true
-    handleChangeMode('go')
+    setMode('go')
   }
 
   return (
@@ -65,7 +64,7 @@ const GameModeTabsContent = ({
           label="상성 기준"
           items={TAB_ITEMS}
           value={mode}
-          onChange={handleChangeMode}
+          onChange={setMode}
         />
       </div>
 

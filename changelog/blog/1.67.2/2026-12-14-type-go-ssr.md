@@ -69,9 +69,8 @@ tags: [seo, bug-fix]
 ```tsx
 const [hasOpenedGo, setHasOpenedGo] = useState(false)
 
-const handleChangeMode = (nextMode: GameMode) => {
-  if (nextMode === 'go') setHasOpenedGo(true)
-  setMode(nextMode)
+if (mode === 'go' && !hasOpenedGo) {
+  setHasOpenedGo(true)
 }
 ...
 <div ref={goPanelRef} role="region" aria-label="포켓몬고 배율" hidden={mode !== 'go'}>
@@ -80,8 +79,9 @@ const handleChangeMode = (nextMode: GameMode) => {
 ```
 
 - 패널을 감싸는 `div`(ref, `hidden`, `role="region"`)는 그대로 둔다. 안내 버튼으로 포켓몬고 탭을 열 때의 스크롤·포커스 이동은 이전과 같다
-- 탭을 바꾸는 곳은 세그먼트 컨트롤과 안내 버튼 두 곳이다. 두 곳 모두 `handleChangeMode`를 거친다
+- GO 탭을 열었는지는 렌더 중에 `mode`로 판단한다([이전 렌더 정보 저장](https://react.dev/reference/react/useState#storing-information-from-previous-renders)). 어디서 `setMode('go')`를 불러도 GO 패널이 비지 않는다. 렌더 중 setState는 커밋 전에 처리되어 렌더가 추가되지 않는다
 - 적용 범위는 `GameModeTabs`를 쓰는 허브와 타입별 상세 18개 페이지다
+- 구조 결정 문서(`.claude/decisions/architecture.md`)의 "탭에 숨기는 콘텐츠도 서버 HTML에 렌더한다" 원칙에 예외를 추가했다. 페이지 주제와 다른 보조 콘텐츠는 서버 HTML에서 빼고, 탭을 처음 열 때 렌더한다
 
 ### GO 계산 이벤트의 탭 전환 판정 유지
 
@@ -112,7 +112,10 @@ useEffect(() => {
 
 ```ts
 const types = toTypesParam(selectTypeList)
-const [prev, setPrev] = useState({ mode: 'main', types })
+const [prev, setPrev] = useState<{ mode: GameMode; types: string }>({
+  mode: 'main',
+  types,
+})
 const [trigger, setTrigger] = useState<GoCalcTrigger>('select')
 
 if (prev.mode !== mode || prev.types !== types) {
@@ -128,6 +131,24 @@ useEffect(() => {
 - 직전 탭은 본가로 시작한다. GO 패널은 본가에서 전환할 때만 처음 마운트되고, `GameModeProvider`의 초기 탭도 본가로 고정돼 있다
 - 타입 조합이 바뀌면 `select`, 본가에서 GO로 바뀌면 `mode_switch`다. 변경 전과 판정 기준은 같다
 - effect 의존성은 배열 대신 조합 문자열(`types`)을 쓴다. 내용이 같은 배열이 새로 만들어져도 다시 실행되지 않는다
+
+### GO 결과 안내를 처음 열 때도 읽히게 함
+
+허브 GO 계산 결과의 화면 낭독기 안내(`<p aria-live="polite">`)도 GO 패널과 함께 처음 마운트된다. 이미 문구를 담은 채 새로 삽입된 라이브 리전은 대부분의 화면 낭독기가 읽지 않는다([MDN Live regions](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions)). 그래서 본가에서 타입을 고른 뒤 GO 탭을 처음 열면 "포켓몬고 상성 결과가 표시되었습니다"가 들리지 않았다. 라이브 리전을 빈 상태로 마운트한 뒤, 다음 작업(task)에서 문구를 채우도록 바꿨다.
+
+effect에서 바로 채우면 안 된다. React 18은 클릭 같은 사용자 입력으로 생긴 업데이트의 `useEffect`를 같은 작업 안에서 바로 실행한다([React 18 업그레이드 가이드](https://react.dev/blog/2022/03/08/react-18-upgrade-guide#other-breaking-changes)). 탭 클릭으로 패널이 마운트되면 삽입과 문구 채우기가 한 작업에서 끝나, 화면 낭독기에는 처음부터 문구가 있던 것으로 보인다. 그래서 `setTimeout`으로 다음 작업까지 미룬다.
+
+```tsx
+const [isLiveRegionReady, setIsLiveRegionReady] = useState(false)
+useEffect(() => {
+  const timer = setTimeout(() => setIsLiveRegionReady(true))
+  return () => clearTimeout(timer)
+}, [])
+...
+<p aria-live="polite" className="sr-only">
+  {isLiveRegionReady && hasSelection && mode === 'go' ? `… 결과가 표시되었습니다` : ''}
+</p>
+```
 
 ### 결과 제목 스크롤 함수의 주석 정리
 
@@ -157,7 +178,9 @@ useEffect(() => {
   | 본가에서 타입을 고른 뒤 포켓몬고 탭을 처음 열면 `mode_switch`로 한 번 보낸다 (허브) | 통과. 렌더 단계 판정으로 바꾸기 전 코드(초기값만 본가로 고정)에서는 2개 모두 `select`를 받아 실패하는 것을 확인했다 |
   | 포켓몬고 탭에서 타입을 바꾸면 `select`로 보낸다 (허브) | 통과 |
   | 본가로 돌아갔다가 같은 조합으로 다시 열면 다시 보내지 않는다 (허브) | 통과 |
+  | 포켓몬고 탭을 처음 열면 결과 안내가 빈 상태로 삽입된 뒤 채워진다 (허브) | 통과. effect에서 바로 채우던 코드에서는 2개 모두 문구가 담긴 채 삽입되어 실패하는 것을 확인했다 |
 
+  - 라이브 리전은 `MutationObserver`로 삽입 직후(마이크로태스크)의 문구를 기록해 확인했다
   - 이벤트는 `window.gtag`를 기록용 함수로 바꿔 확인했다. 개발 모드에는 gtag가 없어 실제로는 전송되지 않는다
 
 - 확인하지 못한 것: Google이 실제로 렌더링한 결과. 운영 배포 후 URL 검사로 확인한다
@@ -170,12 +193,18 @@ useEffect(() => {
 | 포켓몬고 상성표를 별도 페이지 1개로 분리 | 포켓몬고 수요를 따로 노릴 수 있지만 새 페이지 기획이 필요하다. 회복을 확인한 뒤 따로 검토한다 |
 | 타입별 포켓몬고 페이지 18개로 분리 | 템플릿을 복제한 대량 페이지라 [대량 생산 콘텐츠 정책](https://developers.google.com/search/docs/essentials/spam-policies#scaled-content) 위험이 있어 기각했다 |
 | #287 전체 되돌리기 | 채택안으로 같은 효과를 기대할 수 있어 기각했다 |
-| 탭 전환을 `useEffect`로 감지해 표시 | 렌더링이 한 번 더 일어난다. 탭을 바꾸는 곳이 두 곳뿐이라 그 자리에서 함께 표시했다 |
+| GO 탭 열림을 `useEffect`로 감지해 표시 | 커밋 뒤 렌더가 한 번 더 일어난다. 렌더 중에 판단하는 방식을 택했다 |
+| GO 탭 열림을 탭 변경 핸들러에서만 표시 | Context의 `setMode('go')`를 직접 부르는 곳이 생기면 GO 패널이 빈 채로 보인다. 렌더 중 판단으로 바꿨다 |
 | `go_calc_run`: 이전 탭 ref 초기값만 본가로 고정 | 운영 빌드에서는 맞게 동작하지만 StrictMode effect 재실행에서 `select`가 나왔다. effect가 다시 실행돼도 같은 결과를 내도록 렌더 단계 판정으로 바꿨다 |
+| GO 결과 안내 라이브 리전을 항상 마운트되는 위치로 이동 | 지연 없이 확실하지만, 공용 탭 컴포넌트 밖으로 GO 전용 상태를 끌어올려야 해 변경 범위가 커진다 |
+| GO 결과 안내를 그대로 둠 | GO 탭을 처음 열 때 안내가 들리지 않는 문제가 남아 기각했다 |
+| GO 결과 안내를 effect에서 바로 채움 | 클릭으로 마운트될 때 effect가 같은 작업에서 실행되어 삽입과 구분되지 않았다. 다음 작업으로 미뤘다 |
 
 ## 📌 후속 관찰 대상
 
 - 타입별 상세의 GO 패널(`TypeDetailGo`)은 서버 컴포넌트라, `go` prop으로 넘길 때 렌더 결과 전체가 RSC 페이로드(`<script>` 안의 데이터)에 직렬화된다. 허브의 GO 패널은 클라이언트 컴포넌트라 해당하지 않는다. 색인 대상은 렌더링된 화면 텍스트라 이번 목적과는 관계없다. 페이로드 크기를 줄이려면 GO 패널을 클라이언트에서 불러오도록 바꾸는 별도 작업이 필요하다
-- GO 패널을 열었는지(`hasOpenedGo`)는 `GameModeTabs`의 `handleChangeMode`를 거칠 때만 갱신된다. 다른 컴포넌트가 Context의 `setMode('go')`를 직접 부르면 GO 탭이 빈 채로 보인다. 지금은 호출처가 두 곳뿐이라 문제가 없지만, 호출처를 늘릴 때는 이 상태를 Provider로 옮겨야 한다
+- 이미 있던 문제로, 이번 변경에서는 다루지 않았다
+  - 허브 JSON-LD ItemList의 `numberOfItems`(18)가 실제 항목 수(12)와 다르다
+  - GO 패널은 `focus:outline-none`이라 포커스를 옮겨도 표시가 없다
 - 효과는 #314의 판정 기준으로 확인한다. 측정 기간은 배포 후 4주이고, Search Console 확정 지연 3일을 더한다. 대조군은 `/ability/:x`·`/moves/:x`이고, 허브 클릭이 하루 150회 아래로 떨어지면 롤백한다
 - 도감 목록(`/list?type=`)이 "땅타입 약점"·"고스트 약점" 검색어로 노출되는 현상은 #286 측정이 끝날 때까지 손대지 않는다. 대신 이번 변경 후 상성 페이지로 노출이 돌아오는지 함께 본다
