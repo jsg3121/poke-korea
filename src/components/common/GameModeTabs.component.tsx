@@ -1,6 +1,6 @@
 'use client'
 
-import { ReactNode, useEffect, useRef } from 'react'
+import { ReactNode, useEffect, useRef, useState } from 'react'
 
 import {
   GameMode,
@@ -26,8 +26,13 @@ const GameModeTabsContent = ({
   className = 'pt-10 desktop:pt-14',
 }: GameModeTabsProps) => {
   const { mode, setMode } = useGameMode()
+  const [hasOpenedGo, setHasOpenedGo] = useState(false)
   const goPanelRef = useRef<HTMLDivElement>(null)
   const shouldFocusGoPanelRef = useRef(false)
+
+  if (mode === 'go' && !hasOpenedGo) {
+    setHasOpenedGo(true)
+  }
 
   // 안내 버튼이 있던 본가 패널이 숨겨지면 포커스가 사라지므로 GO 패널로 옮긴다
   useEffect(() => {
@@ -63,7 +68,6 @@ const GameModeTabsContent = ({
         />
       </div>
 
-      {/* 숨긴 패널도 서버 HTML에 남겨 두어야 검색엔진이 GO 내용을 색인한다 */}
       <div hidden={mode !== 'main'}>
         {mainSeries}
         <p className="mt-4 text-sm text-primary-3">
@@ -86,7 +90,7 @@ const GameModeTabsContent = ({
         hidden={mode !== 'go'}
         className="scroll-mt-16 focus:outline-none desktop:scroll-mt-32"
       >
-        {go}
+        {hasOpenedGo && go}
       </div>
     </div>
   )
