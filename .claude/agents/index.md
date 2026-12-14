@@ -35,6 +35,7 @@
 - [market-intelligence](market-intelligence.md) — 시장 규모, 경쟁사, 산업 트렌드, 거시환경 조사 전문
 - [business-analyst](business-analyst.md) — 서비스 경쟁력, 포지셔닝, 내부 역량 분석 전문
 - [strategy-planner](strategy-planner.md) — MI+BA 분석 종합 후 전략 방향 도출 전문
+- [growth-analyst](growth-analyst.md) — 그로스 루프에서 지표·이력을 가설 카드(optimize)·기회 카드(explore)로 변환
 
 ## 공통 규칙
 
@@ -108,6 +109,16 @@ market-intelligence → business-analyst → strategy-planner
 ```
 
 `/biz-strategy` 스킬로 전체 파이프라인을 오케스트레이션하거나, 개별 에이전트를 직접 호출할 수 있다.
+
+### 트래픽·수익 개선 루프 (Pipeline + 승인 게이트)
+
+```text
+메인 세션 조회 → [판정 서브에이전트] → growth-analyst → 사용자 승인 → 이슈 등록
+(/metrics-analysis)  (사전 맥락 없음)    (카드 작성)                      ↓
+                                                    product-planner(새 기능) 또는 구현 흐름
+```
+
+`/growth-loop` 스킬이 오케스트레이션한다. 확장 탐색(`explore`)에서 외부 조사가 필요하면 `market-intelligence`를 승인 후 실행한다. 절차는 [`growth-loop` SKILL.md](../skills/growth-loop/SKILL.md)가 원본이다.
 
 ### 신규 서비스 기획 (Pipeline)
 

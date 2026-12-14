@@ -20,6 +20,7 @@
 | --- | --- | --- |
 | `/biz-strategy` | 전략 분석 파이프라인 (MI → BA → STR 순차) | `research/` 보고서 |
 | `/metrics-analysis` | GA4·Search Console·애드센스·BigQuery 최신 조회 + 해석 | 보고만 (요청 시 `research/`) |
+| `/growth-loop` | 트래픽·수익 개선 루프. 최적화(기본)·확장 탐색(`explore`) 두 트랙으로 측정 → 판정 → 가설 → 승인 | 승인된 GitHub 이슈(`experiment`·`idea`) |
 
 ## 트리거 방식
 
