@@ -87,21 +87,47 @@ const handleChangeMode = (nextMode: GameMode) => {
 
 허브의 GO 계산 결과(`GoTypeCalculatorResult`)는 `useGoCalcTracking`으로 `go_calc_run` 이벤트를 보낸다. 이 이벤트의 `trigger` 값은 두 가지다. 타입을 골라서 계산했으면 `select`, 포켓몬고 탭으로 바꾸면서 계산했으면 `mode_switch`다.
 
-훅은 "이전 탭"을 마운트 시점의 `mode`로 초기화했다. 변경 전에는 GO 패널이 처음부터 본가 상태로 마운트돼 있어 본가에서 포켓몬고로의 전환이 감지됐다. 이제는 GO 패널이 `mode`가 `go`가 되는 렌더에서 처음 마운트된다. 그래서 이전 탭도 `go`로 시작했고, 첫 전환이 `select`로 기록됐다. 같은 타입 조합은 한 번만 보내므로 뒤에서 바로잡히지도 않는다.
+GO 패널을 지연 마운트하면서 이 판정에 두 가지 문제가 생겼다.
+
+1. **이전 탭 초기값**: 훅은 "이전 탭"을 마운트 시점의 `mode`로 초기화했다. 변경 전에는 GO 패널이 처음부터 본가 상태로 마운트돼 있어 전환이 감지됐다. 이제는 GO 패널이 `mode`가 `go`가 되는 렌더에서 처음 마운트되므로, 이전 탭도 `go`로 시작해 첫 전환이 `select`로 기록됐다.
+2. **StrictMode effect 재실행**: 초기값을 본가로 바꿔도 effect 안에서 ref를 갱신하는 구조가 남아 있었다. StrictMode는 개발 모드에서 마운트 직후 effect를 "실행 → 정리 → 재실행" 순서로 돌린다. 이때 첫 실행이 이전 탭을 `go`로 바꿔 두면, 재실행은 이미 GO였던 것으로 보고 다시 `select`를 기록했다.
+
+같은 타입 조합은 한 번만 보내므로, 틀린 값이 한 번 기록되면 뒤에서 바로잡히지 않는다.
+
+React 문서는 effect가 다시 실행돼도 같은 결과를 내도록 쓰라고 권한다([StrictMode](https://react.dev/reference/react/StrictMode#fixing-bugs-found-by-re-running-effects-in-development)). 그래서 직전 탭·조합 비교를 effect에서 렌더 단계 state로 옮겼다([이전 렌더 정보 저장](https://react.dev/reference/react/useState#storing-information-from-previous-renders)). effect는 이미 계산된 `trigger`를 읽어 타이머만 건다. 두 번 실행돼도 결과가 같다.
 
 **변경 전**:
 
 ```ts
 const prevModeRef = useRef<GameMode>(mode)
+
+useEffect(() => {
+  const switchedToGo = prevModeRef.current !== 'go' && mode === 'go'
+  prevModeRef.current = mode
+  ...
+  const trigger = switchedToGo ? 'mode_switch' : 'select'
 ```
 
 **변경 후**:
 
 ```ts
-const prevModeRef = useRef<GameMode>('main')
+const types = toTypesParam(selectTypeList)
+const [prev, setPrev] = useState({ mode: 'main', types })
+const [trigger, setTrigger] = useState<GoCalcTrigger>('select')
+
+if (prev.mode !== mode || prev.types !== types) {
+  setPrev({ mode, types })
+  setTrigger(prev.mode !== 'go' && mode === 'go' ? 'mode_switch' : 'select')
+}
+
+useEffect(() => {
+  ...
+}, [types, mode, trigger])
 ```
 
-GO 패널은 본가에서 전환할 때만 처음 마운트되므로 이전 탭을 본가로 고정한다. `GameModeProvider`의 초기 탭은 본가로 고정돼 있다.
+- 직전 탭은 본가로 시작한다. GO 패널은 본가에서 전환할 때만 처음 마운트되고, `GameModeProvider`의 초기 탭도 본가로 고정돼 있다
+- 타입 조합이 바뀌면 `select`, 본가에서 GO로 바뀌면 `mode_switch`다. 변경 전과 판정 기준은 같다
+- effect 의존성은 배열 대신 조합 문자열(`types`)을 쓴다. 내용이 같은 배열이 새로 만들어져도 다시 실행되지 않는다
 
 ### 결과 제목 스크롤 함수의 주석 정리
 
@@ -120,14 +146,19 @@ GO 패널은 본가에서 전환할 때만 처음 마운트되므로 이전 탭�
 
   - 본가 영역의 보이는 텍스트와 h2 구성은 그대로였다
 
-- **E2E** (Playwright, 허브·불꽃 타입 상세 × mobile·desktop, 16개 통과)
+- **E2E** (Playwright, 개발 서버, StrictMode 켜짐, mobile·desktop)
 
   | 흐름 | 결과 |
   | --- | --- |
-  | 서버 HTML에는 포켓몬고 배율 내용이 없다 | 통과. 변경을 되돌린 코드에서는 4개 모두 실패하는 것을 확인했다 |
-  | 포켓몬고 탭을 누르면 포켓몬고 배율 영역이 보인다 | 통과 |
-  | 본가로 돌아갔다가 다시 포켓몬고를 누르면 내용이 그대로 보인다 | 통과 |
-  | 안내의 포켓몬고 탭 버튼을 누르면 포켓몬고 영역으로 포커스가 옮겨진다 | 통과 |
+  | 서버 HTML에는 포켓몬고 배율 내용이 없다 (허브·불꽃 상세) | 통과. 지연 마운트 전 코드에서는 4개 모두 실패하는 것을 확인했다 |
+  | 포켓몬고 탭을 누르면 포켓몬고 배율 영역이 보인다 (허브·불꽃 상세) | 통과 |
+  | 본가로 돌아갔다가 다시 포켓몬고를 누르면 내용이 그대로 보인다 (허브·불꽃 상세) | 통과 |
+  | 안내의 포켓몬고 탭 버튼을 누르면 포켓몬고 영역으로 포커스가 옮겨진다 (허브·불꽃 상세) | 통과 |
+  | 본가에서 타입을 고른 뒤 포켓몬고 탭을 처음 열면 `mode_switch`로 한 번 보낸다 (허브) | 통과. 렌더 단계 판정으로 바꾸기 전 코드(초기값만 본가로 고정)에서는 2개 모두 `select`를 받아 실패하는 것을 확인했다 |
+  | 포켓몬고 탭에서 타입을 바꾸면 `select`로 보낸다 (허브) | 통과 |
+  | 본가로 돌아갔다가 같은 조합으로 다시 열면 다시 보내지 않는다 (허브) | 통과 |
+
+  - 이벤트는 `window.gtag`를 기록용 함수로 바꿔 확인했다. 개발 모드에는 gtag가 없어 실제로는 전송되지 않는다
 
 - 확인하지 못한 것: Google이 실제로 렌더링한 결과. 운영 배포 후 URL 검사로 확인한다
 
@@ -140,9 +171,11 @@ GO 패널은 본가에서 전환할 때만 처음 마운트되므로 이전 탭�
 | 타입별 포켓몬고 페이지 18개로 분리 | 템플릿을 복제한 대량 페이지라 [대량 생산 콘텐츠 정책](https://developers.google.com/search/docs/essentials/spam-policies#scaled-content) 위험이 있어 기각했다 |
 | #287 전체 되돌리기 | 채택안으로 같은 효과를 기대할 수 있어 기각했다 |
 | 탭 전환을 `useEffect`로 감지해 표시 | 렌더링이 한 번 더 일어난다. 탭을 바꾸는 곳이 두 곳뿐이라 그 자리에서 함께 표시했다 |
+| `go_calc_run`: 이전 탭 ref 초기값만 본가로 고정 | 운영 빌드에서는 맞게 동작하지만 StrictMode effect 재실행에서 `select`가 나왔다. effect가 다시 실행돼도 같은 결과를 내도록 렌더 단계 판정으로 바꿨다 |
 
 ## 📌 후속 관찰 대상
 
-- 타입별 상세의 `goPokemons` 데이터는 지금도 서버에서 가져온다. 그래서 RSC 페이로드(`<script>` 안의 데이터)에는 포켓몬고 데이터가 남는다. 색인 대상은 렌더링된 화면 텍스트라 이번 목적과는 관계없다. 페이로드 크기를 줄이려면 데이터 요청을 분리하는 별도 작업이 필요하다
+- 타입별 상세의 GO 패널(`TypeDetailGo`)은 서버 컴포넌트라, `go` prop으로 넘길 때 렌더 결과 전체가 RSC 페이로드(`<script>` 안의 데이터)에 직렬화된다. 허브의 GO 패널은 클라이언트 컴포넌트라 해당하지 않는다. 색인 대상은 렌더링된 화면 텍스트라 이번 목적과는 관계없다. 페이로드 크기를 줄이려면 GO 패널을 클라이언트에서 불러오도록 바꾸는 별도 작업이 필요하다
+- GO 패널을 열었는지(`hasOpenedGo`)는 `GameModeTabs`의 `handleChangeMode`를 거칠 때만 갱신된다. 다른 컴포넌트가 Context의 `setMode('go')`를 직접 부르면 GO 탭이 빈 채로 보인다. 지금은 호출처가 두 곳뿐이라 문제가 없지만, 호출처를 늘릴 때는 이 상태를 Provider로 옮겨야 한다
 - 효과는 #314의 판정 기준으로 확인한다. 측정 기간은 배포 후 4주이고, Search Console 확정 지연 3일을 더한다. 대조군은 `/ability/:x`·`/moves/:x`이고, 허브 클릭이 하루 150회 아래로 떨어지면 롤백한다
 - 도감 목록(`/list?type=`)이 "땅타입 약점"·"고스트 약점" 검색어로 노출되는 현상은 #286 측정이 끝날 때까지 손대지 않는다. 대신 이번 변경 후 상성 페이지로 노출이 돌아오는지 함께 본다

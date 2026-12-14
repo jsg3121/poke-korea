@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
+import { AnalyticsEventMap } from '~/types/analyticsEvent.types'
 import { PokemonType } from '~/graphql/typeGenerated'
 import { trackEvent } from '~/modules/analytics.module'
 import { GameMode } from '~/context/GameMode.context'
@@ -7,6 +8,8 @@ import { GameMode } from '~/context/GameMode.context'
 import { toTypesParam } from '../shared/typeCalcEvent.util'
 
 const STABLE_DELAY = 1500
+
+type GoCalcTrigger = AnalyticsEventMap['go_calc_run']['trigger']
 
 /**
  * GO 탭에서 타입 조합이 잠시 그대로일 때 GO 계산 실행 이벤트를 보낸다.
@@ -18,25 +21,31 @@ export const useGoCalcTracking = (
   mode: GameMode,
 ) => {
   const sentTypesRef = useRef(new Set<string>())
-  // GO 패널은 본가에서 전환되는 순간 처음 마운트된다. 마운트 시점의 mode('go')로
-  // 두면 첫 전환을 mode_switch로 감지하지 못한다.
-  const prevModeRef = useRef<GameMode>('main')
+  const types = toTypesParam(selectTypeList)
+
+  // 직전 탭·조합 비교를 effect 안의 ref로 하면 StrictMode의 effect 재실행 때
+  // 첫 전환이 사라지므로 렌더 중에 계산한다. GO 패널은 본가에서 전환되는 순간
+  // 처음 마운트되므로 직전 탭은 본가로 시작한다.
+  const [prev, setPrev] = useState<{ mode: GameMode; types: string }>({
+    mode: 'main',
+    types,
+  })
+  const [trigger, setTrigger] = useState<GoCalcTrigger>('select')
+
+  if (prev.mode !== mode || prev.types !== types) {
+    setPrev({ mode, types })
+    setTrigger(prev.mode !== 'go' && mode === 'go' ? 'mode_switch' : 'select')
+  }
 
   useEffect(() => {
-    const switchedToGo = prevModeRef.current !== 'go' && mode === 'go'
-    prevModeRef.current = mode
-
-    if (mode !== 'go' || selectTypeList.length === 0) return undefined
-
-    const types = toTypesParam(selectTypeList)
+    if (mode !== 'go' || types === '') return undefined
     if (sentTypesRef.current.has(types)) return undefined
 
-    const trigger = switchedToGo ? 'mode_switch' : 'select'
     const timer = setTimeout(() => {
       sentTypesRef.current.add(types)
       trackEvent('go_calc_run', { types, trigger })
     }, STABLE_DELAY)
 
     return () => clearTimeout(timer)
-  }, [selectTypeList, mode])
+  }, [types, mode, trigger])
 }
