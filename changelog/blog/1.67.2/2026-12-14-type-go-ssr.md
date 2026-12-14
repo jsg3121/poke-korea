@@ -55,7 +55,10 @@ tags: [seo, bug-fix]
 
 ```tsx
 {/* 숨긴 패널도 서버 HTML에 남겨 두어야 검색엔진이 GO 내용을 색인한다 */}
-...
+<div hidden={mode !== 'main'}>
+  {mainSeries}
+  ...
+</div>
 <div ref={goPanelRef} role="region" aria-label="포켓몬고 배율" hidden={mode !== 'go'}>
   {go}
 </div>
@@ -66,7 +69,7 @@ tags: [seo, bug-fix]
 ```tsx
 const [hasOpenedGo, setHasOpenedGo] = useState(false)
 
-const changeMode = (nextMode: GameMode) => {
+const handleChangeMode = (nextMode: GameMode) => {
   if (nextMode === 'go') setHasOpenedGo(true)
   setMode(nextMode)
 }
@@ -77,8 +80,32 @@ const changeMode = (nextMode: GameMode) => {
 ```
 
 - 패널을 감싸는 `div`(ref, `hidden`, `role="region"`)는 그대로 둔다. 안내 버튼으로 포켓몬고 탭을 열 때의 스크롤·포커스 이동은 이전과 같다
-- 탭을 바꾸는 곳은 세그먼트 컨트롤과 안내 버튼 두 곳이다. 두 곳 모두 `changeMode`를 거친다
+- 탭을 바꾸는 곳은 세그먼트 컨트롤과 안내 버튼 두 곳이다. 두 곳 모두 `handleChangeMode`를 거친다
 - 적용 범위는 `GameModeTabs`를 쓰는 허브와 타입별 상세 18개 페이지다
+
+### GO 계산 이벤트의 탭 전환 판정 유지
+
+허브의 GO 계산 결과(`GoTypeCalculatorResult`)는 `useGoCalcTracking`으로 `go_calc_run` 이벤트를 보낸다. 이 이벤트의 `trigger` 값은 두 가지다. 타입을 골라서 계산했으면 `select`, 포켓몬고 탭으로 바꾸면서 계산했으면 `mode_switch`다.
+
+훅은 "이전 탭"을 마운트 시점의 `mode`로 초기화했다. 변경 전에는 GO 패널이 처음부터 본가 상태로 마운트돼 있어 본가에서 포켓몬고로의 전환이 감지됐다. 이제는 GO 패널이 `mode`가 `go`가 되는 렌더에서 처음 마운트된다. 그래서 이전 탭도 `go`로 시작했고, 첫 전환이 `select`로 기록됐다. 같은 타입 조합은 한 번만 보내므로 뒤에서 바로잡히지도 않는다.
+
+**변경 전**:
+
+```ts
+const prevModeRef = useRef<GameMode>(mode)
+```
+
+**변경 후**:
+
+```ts
+const prevModeRef = useRef<GameMode>('main')
+```
+
+GO 패널은 본가에서 전환할 때만 처음 마운트되므로 이전 탭을 본가로 고정한다. `GameModeProvider`의 초기 탭은 본가로 고정돼 있다.
+
+### 결과 제목 스크롤 함수의 주석 정리
+
+`moveToResultTitle`(`resultTitle.util.ts`)의 주석은 "본가·GO 결과가 모두 DOM에 있다"고 적고 있었다. 이제 GO 결과는 탭을 연 뒤에만 DOM에 있으므로 주석만 고쳤다. 보이는 쪽을 고르는 동작은 같다.
 
 ## 🔍 검증
 

@@ -30,7 +30,7 @@ const GameModeTabsContent = ({
   const goPanelRef = useRef<HTMLDivElement>(null)
   const shouldFocusGoPanelRef = useRef(false)
 
-  const changeMode = (nextMode: GameMode) => {
+  const handleChangeMode = (nextMode: GameMode) => {
     if (nextMode === 'go') setHasOpenedGo(true)
     setMode(nextMode)
   }
@@ -55,7 +55,7 @@ const GameModeTabsContent = ({
 
   const handleClickGoHint = () => {
     shouldFocusGoPanelRef.current = true
-    changeMode('go')
+    handleChangeMode('go')
   }
 
   return (
@@ -65,7 +65,7 @@ const GameModeTabsContent = ({
           label="상성 기준"
           items={TAB_ITEMS}
           value={mode}
-          onChange={changeMode}
+          onChange={handleChangeMode}
         />
       </div>
 

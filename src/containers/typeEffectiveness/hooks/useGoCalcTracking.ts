@@ -18,7 +18,9 @@ export const useGoCalcTracking = (
   mode: GameMode,
 ) => {
   const sentTypesRef = useRef(new Set<string>())
-  const prevModeRef = useRef<GameMode>(mode)
+  // GO 패널은 본가에서 전환되는 순간 처음 마운트된다. 마운트 시점의 mode('go')로
+  // 두면 첫 전환을 mode_switch로 감지하지 못한다.
+  const prevModeRef = useRef<GameMode>('main')
 
   useEffect(() => {
     const switchedToGo = prevModeRef.current !== 'go' && mode === 'go'
