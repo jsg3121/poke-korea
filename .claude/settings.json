@@ -1,4 +1,17 @@
 {
+  "extraKnownMarketplaces": {
+    "ai-dotfiles": {
+      "source": {
+        "source": "github",
+        "repo": "jsg3121/ai-dotfiles"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "git-workflow@ai-dotfiles": true,
+    "agent-org@ai-dotfiles": true,
+    "qa@ai-dotfiles": true
+  },
   "permissions": {
     "allow": [
       "Bash(npm:*)",
