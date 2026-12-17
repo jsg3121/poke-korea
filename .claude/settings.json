@@ -1,4 +1,17 @@
 {
+  "extraKnownMarketplaces": {
+    "ai-dotfiles": {
+      "source": {
+        "source": "github",
+        "repo": "jsg3121/ai-dotfiles"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "git-workflow@ai-dotfiles": true,
+    "agent-org@ai-dotfiles": true,
+    "qa@ai-dotfiles": true
+  },
   "permissions": {
     "allow": [
       "Bash(npm:*)",
@@ -18,6 +31,10 @@
       "Bash(rg:*)",
       "Bash(grep:*)",
       "Bash(find:*)",
+      "Bash(agent-org-task *)",
+      "Bash(agent-org-review-pack *)",
+      "Bash(agent-org-profile-check *)",
+      "Bash(qa-run *)",
       "WebFetch(domain:bulbapedia.bulbagarden.net)",
       "WebFetch(domain:www.pikalytics.com)",
       "WebFetch(domain:developers.google.com)",
@@ -38,23 +55,6 @@
           {
             "type": "command",
             "command": ".claude/hooks/block-claude-html.sh"
-          },
-          {
-            "type": "command",
-            "command": ".claude/hooks/block-main-branch-edit.sh"
-          },
-          {
-            "type": "command",
-            "command": ".claude/hooks/block-version-root-edit.sh"
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": ".claude/hooks/guard-git-push.sh"
           }
         ]
       }

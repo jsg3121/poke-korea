@@ -6,16 +6,15 @@
 
 ## PreToolUse — 실행 전 차단
 
-| 스크립트                     | 대상 도구        | 차단하는 것                                                                                                           |
-| ---------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `block-main-branch-edit.sh`  | `Write` · `Edit` | 현재 브랜치가 `main`·`master`일 때의 파일 편집                                                                        |
-| `block-version-root-edit.sh` | `Write` · `Edit` | 통합 브랜치(`feature/X.Y.Z`)에서의 파일 편집 — 작업은 `feature/X.Y.Z-{주제}`에서 한다                                 |
-| `guard-git-push.sh`          | `Bash`           | main을 향하는 push (명시 지정, `HEAD:main` refspec, `--all`/`--mirror`, upstream이 main인 브랜치, 현재 브랜치가 main) |
-| `block-claude-html.sh`       | `Write` · `Edit` | `.claude/` 하위 `.html` 생성 — 시안은 `public/preview/`에 둔다                                                        |
+| 스크립트               | 대상 도구        | 차단하는 것                                                    |
+| ---------------------- | ---------------- | -------------------------------------------------------------- |
+| `block-claude-html.sh` | `Write` · `Edit` | `.claude/` 하위 `.html` 생성 — 시안은 `public/preview/`에 둔다 |
 
-`block-version-root-edit.sh`는 테스트 산출물 폴더 `e2e/`·`test-results/`·`playwright-report/`를 예외로 통과시킨다.
+main·통합 브랜치 편집과 main으로 가는 push는 이 폴더가 아니라 ai-dotfiles의 `git-workflow` 플러그인 훅이 막는다. 차단 조건은 [`workflow.md`의 "자동 가드"](../conventions/guides/workflow.md)가 원본이고, 보호·통합 브랜치와 예외 경로는 [`../repo-profile.json`](../repo-profile.json)의 `git` 절에서 정한다.
 
-> **Why 예외를 두는가:** 릴리즈 PR 전 QA는 통합 브랜치에서 돌리는데, `e2e-check`가 spec을 쓰지 못해 막혔다. 우회책(다른 곳에 쓰고 `cp`로 복사)이 생기면 훅의 의미가 사라진다. 세 폴더는 `.gitignore` 대상이라 커밋에 들어가지 않으므로 "통합 브랜치에는 머지 커밋만" 원칙을 깨지 않는다. 예외는 이 세 경로로 한정하고, 이름이 비슷한 다른 경로(`e2e-other/` 등)는 그대로 막는다.
+통합 브랜치에서도 테스트 산출물 폴더 `e2e/`·`test-results/`·`playwright-report/`는 편집할 수 있다(`git.integrationEditAllowPaths`).
+
+> **Why 예외를 두는가:** 릴리즈 PR 전 QA는 통합 브랜치에서 돌리는데, `e2e-check`가 spec을 쓰지 못해 막혔다. 우회책(다른 곳에 쓰고 `cp`로 복사)이 생기면 훅의 의미가 사라진다. 세 폴더는 `.gitignore` 대상이라 커밋에 들어가지 않으므로 "통합 브랜치에는 머지 커밋만" 원칙을 깨지 않는다. 예외는 이 세 경로로 한정한다.
 
 ## PostToolUse — 실행 후 검사
 
@@ -42,7 +41,7 @@
 
 **우회하지 않는다.** 차단 메시지에 교정 명령이 함께 출력되므로 그대로 실행해 정상화한 뒤 진행한다.
 
-훅이 **오탐**하는 경우(정상 작업을 막는 경우)는 스크립트를 고친다. 예로 `guard-git-push.sh`는 `git <무엇이든> push` 패턴을 넓게 잡아 `git stash push`까지 막았고, stash는 원격을 건드리지 않으므로 예외 처리를 추가했다.
+훅이 **오탐**하는 경우(정상 작업을 막는 경우)는 스크립트를 고친다. git-workflow 플러그인 훅은 이 레포에서 고치지 않고 ai-dotfiles에서 고친다 — 플러그인은 여러 레포가 같이 쓴다.
 
 ## 스크립트 작성 규칙
 
