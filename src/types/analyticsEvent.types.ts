@@ -35,7 +35,18 @@ export interface AnalyticsEventMap {
     types: string
     trigger: 'select' | 'mode_switch'
   }
+  quiz_complete: {
+    quiz_type: QuizTypeParam
+    score: number
+    total: number
+  }
 }
+
+export type QuizTypeParam =
+  | 'pokemon_type'
+  | 'ability'
+  | 'silhouette'
+  | 'type_effectiveness'
 
 export type GoSectionSource = 'detail_section' | 'main_section'
 

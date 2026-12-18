@@ -15,7 +15,8 @@ import {
   TypeEffectivenessQuizQuestion,
 } from '~/types/quiz.types'
 import { QUIZ_CONSTANTS } from '~/constants/quiz.constants'
-import { quizProgress } from '~/modules/quiz.module'
+import { trackEvent } from '~/modules/analytics.module'
+import { countCorrectAnswers, quizProgress } from '~/modules/quiz.module'
 import { generateTypeEffectivenessQuestions } from '~/modules/typeEffectivenessQuiz.module'
 import { useQuizTimer } from '~/hooks/useQuizTimer'
 
@@ -137,6 +138,11 @@ export const TypeEffectivenessQuizProvider = ({
     }))
 
     if (isLastQuestion) {
+      trackEvent('quiz_complete', {
+        quiz_type: 'type_effectiveness',
+        score: countCorrectAnswers(newAnswers, questions),
+        total: questions.length,
+      })
       window.scrollTo(0, 0)
       setQuizViewStage('RESULT')
       onCloseTimer()

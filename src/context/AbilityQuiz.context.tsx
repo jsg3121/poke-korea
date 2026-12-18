@@ -9,7 +9,8 @@ import {
   QuizViewStage,
 } from '~/types/quiz.types'
 import { useGetAbilityQuizQuery } from '~/graphql/gqlGenerated'
-import { quizProgress } from '~/modules/quiz.module'
+import { trackEvent } from '~/modules/analytics.module'
+import { countCorrectAnswers, quizProgress } from '~/modules/quiz.module'
 import { useQuizTimer } from '~/hooks/useQuizTimer'
 
 interface AbilityQuizContextType {
@@ -106,6 +107,11 @@ export const AbilityQuizProvider = ({ children }: AbilityQuizProviderProps) => {
     }))
 
     if (isLastQuestion) {
+      trackEvent('quiz_complete', {
+        quiz_type: 'ability',
+        score: countCorrectAnswers(newAnswers, questions),
+        total: questions.length,
+      })
       window.scrollTo(0, 0)
       setQuizViewStage('RESULT')
       onCloseTimer()
