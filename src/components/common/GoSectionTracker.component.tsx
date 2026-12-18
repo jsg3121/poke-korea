@@ -26,7 +26,7 @@ const GoSectionTracker = ({
   children,
 }: GoSectionTrackerProps) => {
   const handleEnter = useCallback(() => {
-    trackEvent('go_section_view', { source, types })
+    trackEvent('go_section_view', { section: source, types })
   }, [source, types])
 
   const observe = useInViewOnce<HTMLElement>(handleEnter)
@@ -50,7 +50,7 @@ const GoSectionTracker = ({
     if (!linkTarget) return
 
     trackEvent('go_section_link_click', {
-      source,
+      section: source,
       link_target: linkTarget,
       destination: `${url.pathname}${url.search}${url.hash}`.slice(0, 100),
     })

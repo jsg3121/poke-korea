@@ -7,7 +7,7 @@ export type FormTypeParam =
 
 export interface AnalyticsEventMap {
   use_name_search: {
-    source: 'type_calc'
+    section: 'type_calc'
     query: string
     pokemon_number: number
     form_type: Exclude<FormTypeParam, 'gigantamax'>
@@ -23,11 +23,11 @@ export interface AnalyticsEventMap {
     pokemon_number: number
   }
   go_section_view: {
-    source: GoSectionSource
+    section: GoSectionSource
     types: string
   }
   go_section_link_click: {
-    source: GoSectionSource | 'go_result'
+    section: GoSectionSource | 'go_result'
     link_target: GoLinkTarget
     destination: string
   }
