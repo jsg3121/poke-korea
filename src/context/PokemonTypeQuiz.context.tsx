@@ -9,7 +9,8 @@ import {
   QuizViewStage,
 } from '~/types/quiz.types'
 import { useGetPokemonTypeQuizQuery } from '~/graphql/gqlGenerated'
-import { quizProgress } from '~/modules/quiz.module'
+import { trackEvent } from '~/modules/analytics.module'
+import { countCorrectAnswers, quizProgress } from '~/modules/quiz.module'
 import { useQuizTimer } from '~/hooks/useQuizTimer'
 
 interface PokemonTypeQuizContextType {
@@ -121,6 +122,11 @@ export const PokemonTypeQuizProvider = ({
     }))
 
     if (isLastQuestion) {
+      trackEvent('quiz_complete', {
+        quiz_type: 'pokemon_type',
+        score: countCorrectAnswers(newAnswers, questions),
+        total: questions.length,
+      })
       window.scrollTo(0, 0)
       setQuizViewStage('RESULT')
       onCloseTimer()

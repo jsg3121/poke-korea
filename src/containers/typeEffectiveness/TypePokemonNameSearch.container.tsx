@@ -53,7 +53,7 @@ const TypePokemonNameSearch = () => {
     isKeyboard: boolean,
   ) => {
     trackEvent('use_name_search', {
-      source: 'type_calc',
+      section: 'type_calc',
       query: inputValue.trim().slice(0, EVENT_QUERY_MAX_LENGTH),
       pokemon_number: option.number,
       form_type: toFormTypeParam(option.formType),
