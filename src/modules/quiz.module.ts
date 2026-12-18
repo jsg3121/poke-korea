@@ -6,6 +6,14 @@ export const quizProgress = (currentIndex: number, totalQuestions: number) => {
     : 0
 }
 
+export const countCorrectAnswers = (
+  userAnswers: number[],
+  questions: { correctAnswerIndex: number }[],
+) =>
+  userAnswers.filter(
+    (answer, index) => answer === questions[index]?.correctAnswerIndex,
+  ).length
+
 export const getQuizResultCopy = (score: number): QuizResultType => {
   if (score <= 10) {
     return {

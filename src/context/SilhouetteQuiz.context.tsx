@@ -11,7 +11,8 @@ import {
 } from '~/types/quiz.types'
 import { useGetSilhouetteQuizQuery } from '~/graphql/gqlGenerated'
 import { generateQuizResult } from '~/utils/quiz.util'
-import { quizProgress } from '~/modules/quiz.module'
+import { trackEvent } from '~/modules/analytics.module'
+import { countCorrectAnswers, quizProgress } from '~/modules/quiz.module'
 import { useQuizTimer } from '~/hooks/useQuizTimer'
 
 interface SilhouetteQuizContextType
@@ -103,6 +104,11 @@ export const SilhouetteQuizProvider = ({
     }))
 
     if (isLastQuestion) {
+      trackEvent('quiz_complete', {
+        quiz_type: 'silhouette',
+        score: countCorrectAnswers(newAnswers, questions),
+        total: questions.length,
+      })
       window.scrollTo(0, 0)
       setQuizViewStage('RESULT')
       onCloseTimer()

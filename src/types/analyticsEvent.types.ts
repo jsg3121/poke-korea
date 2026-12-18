@@ -7,7 +7,7 @@ export type FormTypeParam =
 
 export interface AnalyticsEventMap {
   use_name_search: {
-    source: 'type_calc'
+    section: 'type_calc'
     query: string
     pokemon_number: number
     form_type: Exclude<FormTypeParam, 'gigantamax'>
@@ -23,11 +23,11 @@ export interface AnalyticsEventMap {
     pokemon_number: number
   }
   go_section_view: {
-    source: GoSectionSource
+    section: GoSectionSource
     types: string
   }
   go_section_link_click: {
-    source: GoSectionSource | 'go_result'
+    section: GoSectionSource | 'go_result'
     link_target: GoLinkTarget
     destination: string
   }
@@ -35,7 +35,18 @@ export interface AnalyticsEventMap {
     types: string
     trigger: 'select' | 'mode_switch'
   }
+  quiz_complete: {
+    quiz_type: QuizTypeParam
+    score: number
+    total: number
+  }
 }
+
+export type QuizTypeParam =
+  | 'pokemon_type'
+  | 'ability'
+  | 'silhouette'
+  | 'type_effectiveness'
 
 export type GoSectionSource = 'detail_section' | 'main_section'
 
