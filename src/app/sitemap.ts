@@ -19,6 +19,12 @@ import {
 } from '~/graphql/typeGenerated'
 import { initializeApollo } from '~/modules/apolloClient.module'
 import { TYPE_SLUGS } from '~/modules/typeParams.module'
+import { getGoDataMeta, getGoForms } from '~/containers/go/shared/goData.module'
+import {
+  buildGoPokemonPath,
+  buildGoRaidPath,
+  GO_PATH,
+} from '~/containers/go/shared/goPath.module'
 
 export const revalidate = 21600
 
@@ -26,6 +32,7 @@ const BUILD_TIME = new Date(process.env.BUILD_TIME ?? new Date().toISOString())
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const apolloClient = initializeApollo()
+  const goLastModified = new Date(getGoDataMeta().sourceUpdatedAt)
 
   const staticPages: MetadataRoute.Sitemap = [
     {
@@ -142,6 +149,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily',
       priority: 0.8,
     },
+    {
+      url: `https://poke-korea.com${GO_PATH}`,
+      lastModified: goLastModified,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    ...Object.values(PokemonType).map((type) => ({
+      url: `https://poke-korea.com${buildGoRaidPath(type)}`,
+      lastModified: goLastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
+    ...getGoForms()
+      .filter(({ kind }) => kind === 'base')
+      .map(({ number }) => ({
+        url: `https://poke-korea.com${buildGoPokemonPath(number)}`,
+        lastModified: goLastModified,
+        changeFrequency: 'monthly' as const,
+        priority: 0.6,
+      })),
     {
       url: 'https://poke-korea.com/privacy',
       lastModified: BUILD_TIME,
