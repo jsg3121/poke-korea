@@ -207,6 +207,9 @@ const requestApi = async (query, variables) => {
   return data
 }
 
+/** API의 '구표기(신표기)' 이름에서 GO가 쓰는 새 표기만 남긴다 */
+const toCurrentSkillName = (name) => name.replace(/^[^()]+\(([^()]+)\)$/, '$1')
+
 const fetchSkillNames = async () => {
   const names = new Map()
   let after = null
@@ -223,7 +226,7 @@ const fetchSkillNames = async () => {
       { after },
     )
     for (const { node } of getPokemonSkillList.edges) {
-      names.set(normalize(node.identifier), node.nameKo)
+      names.set(normalize(node.identifier), toCurrentSkillName(node.nameKo))
     }
     const { pageInfo } = getPokemonSkillList
     if (pageInfo.hasNextPage && pageInfo.endCursor === after) {
