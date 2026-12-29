@@ -66,7 +66,7 @@ const GoRaidRanking = ({ typeLabel, entries }: GoRaidRankingProps) => {
         값이에요.
       </p>
       <p role="status" className="sr-only">
-        포켓몬 {visibleEntries.length}개 표시 중
+        포켓몬 {visibleEntries.length}마리 표시 중
       </p>
       <ol className="flex flex-col gap-2">
         {visibleEntries.map((entry, index) => (

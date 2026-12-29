@@ -7,27 +7,24 @@ import {
 } from '~/components/go/raid/goRaidEntry.types'
 import { GO_RAID_FILTER_POOL } from '~/containers/go/shared/go.constants'
 import { getRaidAttackers } from '~/containers/go/shared/goCalc.module'
+import { getGoMoveName } from '~/containers/go/shared/goMoveName.module'
 import {
   buildGoPokemonPath,
   isGoPrimal,
 } from '~/containers/go/shared/goPath.module'
 import { GoMove, GoRaidAttacker } from '~/containers/go/shared/goPokemon.types'
 
-const toGoRaidEntry = ({
-  form,
-  isShadow,
-  fastMove,
-  chargedMove,
-  dps,
-  percent,
-}: GoRaidAttacker): GoRaidEntry => {
+const toGoRaidEntry = (
+  { form, isShadow, fastMove, chargedMove, dps, percent }: GoRaidAttacker,
+  type: PokemonType,
+): GoRaidEntry => {
   const legacyMoves =
     (isShadow ? form.shadow?.legacyMoves : form.legacyMoves) ?? []
   const isPrimal = isGoPrimal(form.id)
 
-  const toEntryMove = ({ id, name }: GoMove): GoRaidEntryMove => ({
-    name,
-    isLegacy: legacyMoves.includes(id),
+  const toEntryMove = (move: GoMove): GoRaidEntryMove => ({
+    name: getGoMoveName(move, type),
+    isLegacy: legacyMoves.includes(move.id),
   })
 
   return {
@@ -53,4 +50,6 @@ const toGoRaidEntry = ({
 export const getGoRaidEntries = (
   type: PokemonType,
 ): ReadonlyArray<GoRaidEntry> =>
-  getRaidAttackers(type).slice(0, GO_RAID_FILTER_POOL).map(toGoRaidEntry)
+  getRaidAttackers(type)
+    .slice(0, GO_RAID_FILTER_POOL)
+    .map((attacker) => toGoRaidEntry(attacker, type))

@@ -35,14 +35,23 @@ export const calculateGoMaxCp = (form: GoForm, level: 40 | 50): number =>
       10,
   )
 
+/** 노말 타입이 약점인 타입은 없어서 노말 순위에는 상성 배율을 곱하지 않는다. */
+const getEffectiveness = (
+  moveType: PokemonType,
+  rankingType: PokemonType,
+): number =>
+  moveType === rankingType && rankingType !== PokemonType.NORMAL
+    ? SUPER_EFFECTIVE
+    : 1
+
 const getMoveDamage = (
   move: GoMove,
   form: GoForm,
-  targetType: PokemonType,
+  rankingType: PokemonType,
 ): number =>
   move.power *
   (form.types.includes(move.type) ? STAB_BONUS : 1) *
-  (move.type === targetType ? SUPER_EFFECTIVE : 1)
+  getEffectiveness(move.type, rankingType)
 
 const getBestAttacker = (
   form: GoForm,
@@ -110,7 +119,7 @@ const rankRaidAttackers = (
 /**
  * 타입별 레이드 공격 순위를 돌려준다. 타입마다 한 번만 계산한다.
  *
- * @param type - 약점을 찌를 공격 타입
+ * @param type - 순위를 매길 스페셜 어택의 타입
  * @returns 점수 내림차순 전체 순위. 폼과 그림자마다 가장 좋은 기술 조합 하나
  */
 export const getRaidAttackers = (

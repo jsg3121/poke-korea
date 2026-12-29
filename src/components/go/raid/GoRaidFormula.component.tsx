@@ -1,8 +1,10 @@
 interface GoRaidFormulaProps {
   typeLabel: string
+  /** 이 타입 공격이 약점인 타입이 있는지 여부 */
+  hasWeakTarget: boolean
 }
 
-const GoRaidFormula = ({ typeLabel }: GoRaidFormulaProps) => {
+const GoRaidFormula = ({ typeLabel, hasWeakTarget }: GoRaidFormulaProps) => {
   return (
     <section
       aria-labelledby="go-raid-formula"
@@ -16,8 +18,9 @@ const GoRaidFormula = ({ typeLabel }: GoRaidFormulaProps) => {
       </h2>
       <ul className="flex list-disc flex-col gap-2 pl-5 text-base leading-relaxed text-primary-3">
         <li>
-          레벨 40, 개체값 15/15/15인 포켓몬이 {typeLabel} 타입이 약점(1.6배)인
-          상대를 공격할 때를 기준으로 해요.
+          {hasWeakTarget
+            ? `레벨 40, 개체값 15/15/15인 포켓몬이 ${typeLabel} 타입이 약점(1.6배)인 상대를 공격할 때를 기준으로 해요.`
+            : `레벨 40, 개체값 15/15/15인 포켓몬을 기준으로 해요. ${typeLabel} 타입 공격이 약점인 타입은 없어서 상성 배율 없이(1배) 계산해요.`}
         </li>
         <li>
           스페셜 어택은 {typeLabel} 타입만 보고, 노말 어택은 타입을 가리지 않고
