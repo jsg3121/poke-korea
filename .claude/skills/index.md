@@ -22,6 +22,12 @@
 | `/metrics-analysis` | GA4·Search Console·애드센스·BigQuery 최신 조회 + 해석 | 보고만 (요청 시 `research/`) |
 | `/growth-loop` | 트래픽·수익 개선 루프. 최적화(기본)·확장 탐색(`explore`) 두 트랙으로 측정 → 판정 → 가설 → 승인 | 승인된 GitHub 이슈(`experiment`·`idea`) |
 
+## 운영 스킬
+
+| 스킬 | 설명 | 산출물 |
+| --- | --- | --- |
+| `/cs-check` | '기능/오류 신고' 폼 응답을 읽기 전용으로 조회해 분류하고, 이미 처리된 것으로 보이는 건을 표시 | 대화 보고만 (파일·이슈에 남기지 않음) |
+
 ## 트리거 방식
 
 모든 스킬은 `/<name>`으로 직접 호출할 수 있다. 추가로 각 `SKILL.md`의 `description`에 있는 **TRIGGER / DO NOT TRIGGER 조건**에 따라 자동으로 선택되기도 한다.

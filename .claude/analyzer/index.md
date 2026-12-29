@@ -16,6 +16,7 @@
 │   ├── bigquery.js                   #   BigQuery SQL 조회 (GA4 Export 원본 이벤트)
 │   ├── adsense.js                    #   애드센스 리포트
 │   ├── adsense-authorize.js          #   애드센스 OAuth 최초 인증 (1회용)
+│   ├── feedback-responses.js         #   '기능/오류 신고' 폼 응답 조회 (읽기 전용)
 │   ├── naver-datalab.js              #   네이버 데이터랩 검색어 트렌드 (API HUB)
 │   ├── lighthouse-batch.sh           #   Lighthouse 모바일 일괄 측정 (운영 13개 페이지)
 │   └── lighthouse-summary.py         #   측정 결과 페이지별 중앙값 요약
@@ -54,6 +55,12 @@
 1.62.5에서 사이트의 네이버 애널리틱스 스크립트를 제거했다. **사용자·유입 지표는 GA4를 유일한 기준으로 삼는다.** 2026-11-03 이전 기간의 국내 유입을 교차 확인할 때만 네이버 애널리틱스 대시보드의 과거 데이터를 참고한다.
 
 > **Why:** 두 도구의 집계 방식이 달라 같은 기간에도 수치가 어긋났고, 어느 쪽을 기준으로 판단할지 매번 헷갈렸다. GA4가 이벤트·사용자 지표를 더 넓게 제공하고 API로 조회할 수 있어 기준을 하나로 정했다. 스크립트 요청(`wcslog.js` 등 약 28KB)도 함께 줄어든다. 네이버 서치어드바이저(`naver-site-verification` 메타)는 검색 등록 인증이라 별개로 유지한다.
+
+### 신고 폼 응답
+
+- **출처**: 사이트 헤더 '기능/오류 신고' 구글 폼에 연결된 응답 스프레드시트 (`feedback-responses.js`)
+- **갱신 주기**: 조회 시점 기준 최신
+- **용도**: `/cs-check` 스킬이 신고를 분류할 때 쓴다. 자유 입력란에 개인정보가 섞일 수 있어 **조회 결과를 파일로 저장하지 않는다**
 
 ### 광고 슬롯 ID 매핑
 
@@ -97,6 +104,28 @@ chmod 600 ~/.config/poke-korea/gcp-service-account.json
 
 dry run이 403이면 2·3번 중 하나가 빠진 것이다.
 
+### 신고 폼 응답 사전 준비 (최초 1회, 사람이 직접)
+
+같은 서비스 계정을 쓴다.
+
+1. **Google Sheets API 활성화** — 같은 GCP 프로젝트에서
+2. **폼에 응답 스프레드시트 연결** — 폼 편집 화면 → 응답 → 스프레드시트에 연결
+3. **시트를 서비스 계정 이메일에 `뷰어`로 공유** — 시트의 공유 창에서 키 파일의 `client_email`을 추가한다
+   - 이미 `편집자`로 추가돼 있으면 `뷰어`로 낮춘다. 폼 자체는 공유하지 않는다
+   - 일반 액세스는 `제한됨`으로 둔다. 응답에 개인정보가 섞일 수 있다
+4. **시트 ID를 저장소 밖에 배치** — 시트 URL `/spreadsheets/d/<시트 ID>/edit`의 가운데 값
+
+```bash
+cat > ~/.config/poke-korea/feedback-sheet.json <<'EOF'
+{ "spreadsheetId": "<시트 ID>" }
+EOF
+chmod 600 ~/.config/poke-korea/feedback-sheet.json
+```
+
+403이면 1·3번, 404면 4번, 400이면 응답 탭 이름을 확인한다. 폼을 다른 시트에 다시 연결하면 새 탭이 생기므로 `FEEDBACK_SHEET_TAB`이나 스크립트의 기본값을 맞춘다.
+
+> **Why 응답 시트인가 (Forms API가 아니라):** 읽기 전용을 두 층에서 보장하기 위해서다. 두 방식 모두 읽기 전용 스코프는 있다([`spreadsheets.readonly`](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/get), [`forms.responses.readonly`](https://developers.google.com/workspace/forms/api/reference/rest/v1/forms.responses/list)). 하지만 스코프는 호출하는 코드가 고르므로 코드가 바뀌면 넓어질 수 있다. 시트는 뷰어 역할로 공유하면 코드와 무관하게 [내용 수정이 막힌다](https://developers.google.com/workspace/drive/api/guides/ref-roles). 폼에는 응답만 읽게 하는 공유 역할이 있다는 공식 문서를 찾지 못했다(2026-12-29 확인).
+
 ### 애드센스만 인증 방식이 다르다
 
 **애드센스는 서비스 계정을 쓸 수 없습니다.** 공식 문서가 명시합니다.
@@ -110,7 +139,7 @@ GA4·Search Console은 속성에 서비스 계정 이메일을 사용자로 추�
 
 ```text
 google-auth.js
-├── getAccessToken()                  → search-console.js, ga4.js, bigquery.js
+├── getAccessToken()                  → search-console.js, ga4.js, bigquery.js, feedback-responses.js
 └── getAccessTokenFromRefreshToken()  → adsense.js
 ```
 
@@ -147,6 +176,7 @@ node .claude/analyzer/scripts/adsense-authorize.js
 | OAuth 클라이언트 시크릿 | `~/.config/poke-korea/adsense-client.json` | X |
 | OAuth 리프레시 토큰 | `~/.config/poke-korea/adsense-oauth.json` | X |
 | 네이버 API HUB 키 | `~/.config/poke-korea/naver-api-hub.json` | X |
+| 신고 응답 시트 ID | `~/.config/poke-korea/feedback-sheet.json` | X |
 
 새 스크립트를 추가할 때도 **비밀값을 파일에 직접 쓰지 않는다.** 토큰을 저장해야 하면 위 규약대로 `~/.config/poke-korea/` 아래에 쓰고 `chmod 600`을 건다.
 
@@ -195,6 +225,9 @@ node .claude/analyzer/scripts/bigquery.js --sql="
   WHERE _TABLE_SUFFIX BETWEEN '20261014' AND '20261102'
     AND event_name = 'stats_tab_status'
   GROUP BY 1 ORDER BY 2 DESC"
+
+# 신고 폼 응답 — 화면 출력만 된다 (저장 옵션 없음)
+node .claude/analyzer/scripts/feedback-responses.js --start=2026-12-01 --end=2026-12-31
 ```
 
 옵션 전체는 각 스크립트 상단 주석에 있습니다.
@@ -219,6 +252,8 @@ node .claude/analyzer/scripts/bigquery.js --sql="
 | 서비스 계정 키 | `~/.config/poke-korea/gcp-service-account.json` | `GOOGLE_APPLICATION_CREDENTIALS` |
 | 애드센스 OAuth 토큰 | `~/.config/poke-korea/adsense-oauth.json` | `ADSENSE_OAUTH_PATH` |
 | 애드센스 계정 | 첫 번째 계정 자동 선택 | `--account=pub-...` |
+| 신고 응답 시트 ID | `~/.config/poke-korea/feedback-sheet.json`의 `spreadsheetId` | `FEEDBACK_SHEET_ID` |
+| 신고 응답 탭 | `설문지 응답 시트2` | `FEEDBACK_SHEET_TAB` |
 
 ### 해석 시 주의
 
@@ -228,6 +263,7 @@ node .claude/analyzer/scripts/bigquery.js --sql="
 - **애드센스 수익은 어제까지만 정확합니다.** 공식 문서상 `ESTIMATED_EARNINGS`는 "earnings up to yesterday are accurate"이며, `adsense.js`의 종료일 기본값도 어제입니다. 당일을 포함해 조회하면 과소 집계된 값을 보게 됩니다.
 - **애드센스 `PAGE_URL`은 쿼리 파라미터를 포함한 전체 URL입니다.** GA4의 `landingPagePlusQueryString`과 조인하려면 양쪽 다 파라미터를 제거해 키를 맞춰야 합니다.
 - **애드센스 통화는 계정 설정을 따릅니다.** 응답 헤더의 `currencyCode`로 확인하세요(현재 USD). 대시보드 표시 통화와 다르면 환율 차이로 숫자가 어긋나 보입니다.
+- **신고 폼 응답의 시각은 시트 시간대를 따릅니다.** 현재 시트가 UTC+9라 한국 날짜와 같습니다. 시트 설정에서 시간대를 바꾸면 기간 필터가 어긋납니다.
 - **BigQuery는 스캔량에 과금됩니다.** 매월 1TiB까지 무료이고, 쿼리마다 테이블당 최소 10MB가 청구됩니다([BigQuery 가격](https://cloud.google.com/bigquery/pricing#on_demand_pricing)). `events_*`는 반드시 `_TABLE_SUFFIX`로 기간을 좁히고, 큰 쿼리는 `--dry`로 먼저 확인합니다. `bigquery.js`는 기본 1GB를 넘으면 실행 자체를 거부합니다(`--max-gb`로 조정).
 - **BigQuery로 표준 지표를 다시 세지 마세요.** 사용자·세션 수는 GA4 화면(Data API)과 계산 방식이 달라 어긋날 수 있습니다. 표준 지표는 `ga4.js`, 원본 이벤트 분석만 `bigquery.js`로 합니다.
 
