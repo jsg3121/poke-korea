@@ -2,9 +2,8 @@ import { PokemonType } from '~/graphql/typeGenerated'
 import { GoRaidRank } from '~/components/go/pokemon/GoRaidRankList.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
 import { getRaidAttackers } from '~/containers/go/shared/goCalc.module'
+import { getGoMoveName } from '~/containers/go/shared/goMoveName.module'
 import { buildGoRaidPath } from '~/containers/go/shared/goPath.module'
-
-import { getGoMoveName } from './goMoves.util'
 
 /**
  * 폼이 레이드 공격 순위 상한 안에 든 타입을 순위가 높은 순으로 돌려준다.
@@ -31,8 +30,8 @@ export const getGoRaidRanks = (
           type,
           rank: index + 1,
           href: buildGoRaidPath(type),
-          fastMoveName: getGoMoveName(fastMove),
-          chargedMoveName: getGoMoveName(chargedMove),
+          fastMoveName: getGoMoveName(fastMove, type),
+          chargedMoveName: getGoMoveName(chargedMove, type),
         },
       ]
     })

@@ -1,6 +1,7 @@
 import { getTypeLabel } from '~/modules/typeParams.module'
 import { GoMoveRow } from '~/components/go/pokemon/GoMoveTable.component'
 import { getGoMove } from '~/containers/go/shared/goData.module'
+import { isHiddenPower } from '~/containers/go/shared/goMoveName.module'
 import { GoMove, GoMoveSet } from '~/containers/go/shared/goPokemon.types'
 
 interface GoMoveDifference {
@@ -12,9 +13,6 @@ const MOVE_KIND_LABEL: Record<GoMove['kind'], string> = {
   fast: '노말 어택',
   charged: '스페셜 어택',
 }
-
-const isHiddenPower = (moveId: string): boolean =>
-  moveId.startsWith('HIDDEN_POWER_')
 
 /**
  * 기술 ID 목록을 표의 행으로 바꾼다. 타입별 잠재파워는 한 행으로 합친다.
@@ -43,12 +41,6 @@ export const getGoMoveRows = (
       }
     })
 }
-
-/** 추천 기술 이름을 만든다. 잠재파워는 필요한 타입을 함께 적는다. */
-export const getGoMoveName = (move: GoMove): string =>
-  isHiddenPower(move.id)
-    ? `${move.name}(${getTypeLabel(move.type)})`
-    : move.name
 
 const getMoveDescription = (moveId: string): string => {
   const move = getGoMove(moveId)
