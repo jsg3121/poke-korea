@@ -4,6 +4,7 @@ import { ReactNode } from 'react'
 
 import AbilityIcon from '~/assets/icons/ability.svg'
 import ChampionsIcon from '~/assets/icons/champions.svg'
+import GoIcon from '~/assets/icons/go.svg'
 import MovesListIcon from '~/assets/icons/movesList.svg'
 import NatureIcon from '~/assets/icons/nature.svg'
 import PokeballIcon from '~/assets/icons/pokeball.svg'
@@ -56,6 +57,12 @@ const HUB_LINKS: HubLink[] = [
     title: '챔피언스',
     description: '대회 메타·티어 리스트',
     icon: <ChampionsIcon />,
+  },
+  {
+    href: '/go',
+    title: '포켓몬 GO',
+    description: '레이드 티어·추천 기술',
+    icon: <GoIcon />,
   },
   {
     href: '/quiz',
