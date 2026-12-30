@@ -1,7 +1,7 @@
+import GoBadge from '~/components/go/shared/GoBadge.component'
 import Image from '~/components/Image.component'
 import IntentLink from '~/components/link/IntentLink.component'
 
-import GoRaidBadge from './GoRaidBadge.component'
 import { GoRaidEntry } from './goRaidEntry.types'
 import GoRaidMove from './GoRaidMove.component'
 
@@ -35,8 +35,8 @@ const GoRaidRankItem = ({ rank, entry }: GoRaidRankItemProps) => {
           >
             {entry.name}
           </IntentLink>
-          {entry.isShadow && <GoRaidBadge label="그림자" />}
-          {entry.isMega && <GoRaidBadge label="메가" />}
+          {entry.isShadow && <GoBadge label="그림자" />}
+          {entry.isMega && <GoBadge label="메가" />}
         </p>
         <dl className="mt-1 flex flex-col gap-x-6 gap-y-0.5 desktop:flex-row desktop:flex-wrap">
           <GoRaidMove label="노말 어택" move={entry.fastMove} />

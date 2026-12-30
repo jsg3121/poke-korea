@@ -1,4 +1,5 @@
-import GoRaidBadge from './GoRaidBadge.component'
+import GoBadge from '~/components/go/shared/GoBadge.component'
+
 import { GoRaidEntryMove } from './goRaidEntry.types'
 
 interface GoRaidMoveProps {
@@ -12,7 +13,7 @@ const GoRaidMove = ({ label, move }: GoRaidMoveProps) => {
       <dt className="text-2xs text-primary-2 desktop:text-xs">{label}</dt>
       <dd className="flex flex-wrap items-center gap-x-1.5 text-sm font-medium text-primary-1">
         {move.name}
-        {move.isLegacy && <GoRaidBadge label="레거시" />}
+        {move.isLegacy && <GoBadge label="레거시" />}
       </dd>
     </div>
   )
