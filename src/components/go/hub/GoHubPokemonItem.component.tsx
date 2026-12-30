@@ -19,10 +19,10 @@ const GoHubPokemonItem = ({
   imageCode,
 }: GoHubPokemonItemProps) => {
   return (
-    <li>
+    <li className="[contain-intrinsic-size:auto_3.75rem] [content-visibility:auto]">
       <IntentLink
         href={href}
-        className="flex h-full min-h-touch w-full min-w-0 items-center gap-2 rounded-2xl border border-solid border-primary-2 px-3 py-2 transition-colors hover:border-primary-4 hover:bg-primary-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-4"
+        className="flex h-full min-h-touch w-full min-w-0 items-center gap-2 rounded-2xl border border-solid border-primary-2 px-3 py-2 transition-colors hover:border-primary-4 hover:bg-primary-2 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-4"
       >
         <span className="block h-10 w-10 shrink-0">
           <Image

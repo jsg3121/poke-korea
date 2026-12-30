@@ -2,6 +2,7 @@ import { PokemonType } from '~/graphql/typeGenerated'
 import { getTypeLabel } from '~/modules/typeParams.module'
 
 import { GoMove } from './goPokemon.types'
+import { hasWeakTarget } from './goWeakTarget.module'
 
 /** 타입마다 ID가 따로 있는 잠재파워인지 확인한다. */
 export const isHiddenPower = (moveId: string): boolean =>
@@ -16,6 +17,6 @@ export const getGoMoveName = (
   move: GoMove,
   rankingType: PokemonType,
 ): string =>
-  isHiddenPower(move.id) && rankingType !== PokemonType.NORMAL
+  isHiddenPower(move.id) && hasWeakTarget(rankingType)
     ? `${move.name}(${getTypeLabel(move.type)})`
     : move.name

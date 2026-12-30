@@ -6,8 +6,8 @@ import GoDataNotice from '~/components/go/shared/GoDataNotice.component'
 import GoRaidRanking from '~/containers/go/raid/GoRaidRanking.container'
 import GoRaidSummary from '~/containers/go/raid/GoRaidSummary.container'
 import GoRaidTypeNav from '~/containers/go/raid/GoRaidTypeNav.container'
-
-const SUMMARY_COUNT = 3
+import { GO_RAID_TOP_COUNT } from '~/containers/go/raid/modules/goRaidText.module'
+import { hasWeakTarget } from '~/containers/go/shared/goWeakTarget.module'
 
 interface GoRaidAttackersProps {
   pokemonType: PokemonType
@@ -21,21 +21,23 @@ const GoRaidAttackers = ({
   sourceUpdatedAt,
 }: GoRaidAttackersProps) => {
   const typeLabel = getTypeLabel(pokemonType)
-  const hasWeakTarget = pokemonType !== PokemonType.NORMAL
 
   return (
     <section className="mx-auto w-full max-w-[1280px] px-4 pb-8">
       <GoRaidSummary
         typeLabel={typeLabel}
-        hasWeakTarget={hasWeakTarget}
-        topEntries={entries.slice(0, SUMMARY_COUNT)}
+        hasWeakTarget={hasWeakTarget(pokemonType)}
+        topEntries={entries.slice(0, GO_RAID_TOP_COUNT)}
       />
       <GoRaidRanking
         key={pokemonType}
         typeLabel={typeLabel}
         entries={entries}
       />
-      <GoRaidFormula typeLabel={typeLabel} hasWeakTarget={hasWeakTarget} />
+      <GoRaidFormula
+        typeLabel={typeLabel}
+        hasWeakTarget={hasWeakTarget(pokemonType)}
+      />
       <GoRaidTypeNav pokemonType={pokemonType} />
       <GoDataNotice sourceUpdatedAt={sourceUpdatedAt} />
     </section>
