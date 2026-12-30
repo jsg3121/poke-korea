@@ -5,8 +5,6 @@ import PokemonCardSkeleton from '~/components/pokemonCard/PokemonCardSkeleton.co
 
 import { buildGoPokemonPath } from '../shared/goPath.module'
 import { GoHubPokemonEdges } from './goHub.types'
-import { useGoHubPageUrl } from './hooks/useGoHubPageUrl'
-import { GO_HUB_PAGE_SIZE } from './utils/goHubPage.util'
 
 const SKELETON_COUNT = 4
 
@@ -14,38 +12,14 @@ const HIGH_PRIORITY_COUNT = 10
 
 interface GoHubPokemonGridProps {
   edges: GoHubPokemonEdges
-  startPage: number
-  isPageUrlSynced: boolean
   isLoading: boolean
 }
 
-const GoHubPokemonGrid = ({
-  edges,
-  startPage,
-  isPageUrlSynced,
-  isLoading,
-}: GoHubPokemonGridProps) => {
-  const listRef = useGoHubPageUrl({
-    startPage,
-    itemCount: edges.length,
-    enabled: isPageUrlSynced,
-  })
-
+const GoHubPokemonGrid = ({ edges, isLoading }: GoHubPokemonGridProps) => {
   return (
-    <ul
-      ref={listRef}
-      className="grid w-full grid-cols-2 justify-items-center gap-x-4 gap-y-6 desktop:grid-cols-5"
-    >
+    <ul className="grid w-full grid-cols-2 justify-items-center gap-x-4 gap-y-6 desktop:grid-cols-5">
       {edges.map(({ node }, index) => (
-        <li
-          key={node.id}
-          className="w-full"
-          data-page={
-            index % GO_HUB_PAGE_SIZE === 0
-              ? startPage + index / GO_HUB_PAGE_SIZE
-              : undefined
-          }
-        >
+        <li key={node.id} className="w-full">
           <GoHubPokemonItem
             href={buildGoPokemonPath(node.number)}
             pokemon={node}

@@ -102,8 +102,6 @@ const GoHubPokemonList = ({
       ) : (
         <GoHubPokemonGrid
           edges={edges}
-          startPage={startPage}
-          isPageUrlSynced={!isSearching}
           isLoading={isLoading || isLoadingMore}
         />
       )}
