@@ -1,6 +1,4 @@
-import { GoPokemonListItemFragment } from '~/graphql/typeGenerated'
+import { GetGoPokemonListQuery } from '~/graphql/typeGenerated'
 
-export type GoHubPokemon = Pick<
-  GoPokemonListItemFragment,
-  'number' | 'name' | 'imageCode'
->
+export type GoHubPokemonEdges =
+  GetGoPokemonListQuery['getGoPokemonList']['edges']
