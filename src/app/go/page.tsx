@@ -1,7 +1,11 @@
 import { Fragment } from 'react'
 
 import { getGoWebPageJsonLd } from '~/constants/goJsonLd'
-import { getGoDataMeta, getGoForms } from '~/containers/go/shared/goData.module'
+import {
+  getGoDataMeta,
+  getGoForms,
+  getGoFormsByNumber,
+} from '~/containers/go/shared/goData.module'
 import { GO_PATH } from '~/containers/go/shared/goPath.module'
 import GoHub from '~/views/go/GoHub.view'
 
@@ -16,7 +20,18 @@ export const metadata = GO_HUB_META
 const GoHubPage = () => {
   const pokemonList = getGoForms()
     .filter(({ kind }) => kind === 'base')
-    .map(({ number, name, imageCode }) => ({ number, name, imageCode }))
+    .map(({ id, number, name, imageCode }) => {
+      const otherFormNames = getGoFormsByNumber(number)
+        .filter((form) => form.id !== id)
+        .map((form) => form.name)
+
+      return {
+        number,
+        name,
+        imageCode,
+        ...(otherFormNames.length > 0 && { otherFormNames }),
+      }
+    })
   const { sourceUpdatedAt } = getGoDataMeta()
   const webPageJsonLd = getGoWebPageJsonLd({
     name: GO_HUB_TITLE,

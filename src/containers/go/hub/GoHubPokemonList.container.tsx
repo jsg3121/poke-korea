@@ -1,14 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useDeferredValue, useMemo, useState } from 'react'
 
 import PokeballIcon from '~/assets/icons/pokeball.svg'
 import EmptyState from '~/components/emptyState/EmptyState.component'
-import GoHubPokemonItem from '~/components/go/hub/GoHubPokemonItem.component'
 import SearchInput from '~/components/input/SearchInput.component'
 
-import { buildGoPokemonPath } from '../shared/goPath.module'
 import { GoHubPokemon } from './goHub.types'
+import GoHubPokemonGrid from './GoHubPokemonGrid.container'
 
 interface GoHubPokemonListProps {
   pokemonList: ReadonlyArray<GoHubPokemon>
@@ -16,10 +15,15 @@ interface GoHubPokemonListProps {
 
 const GoHubPokemonList = ({ pokemonList }: GoHubPokemonListProps) => {
   const [keyword, setKeyword] = useState('')
-
-  const query = keyword.trim().toLowerCase()
-  const visiblePokemonList = pokemonList.filter(({ name }) =>
-    name.toLowerCase().includes(query),
+  const query = useDeferredValue(keyword.trim().toLowerCase())
+  const visiblePokemonList = useMemo(
+    () =>
+      pokemonList.filter(({ name, otherFormNames = [] }) =>
+        [name, ...otherFormNames].some((formName) =>
+          formName.toLowerCase().includes(query),
+        ),
+      ),
+    [pokemonList, query],
   )
 
   const handleChangeKeyword = (value: string) => {
@@ -56,17 +60,7 @@ const GoHubPokemonList = ({ pokemonList }: GoHubPokemonListProps) => {
       </div>
 
       {visiblePokemonList.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-2 desktop:grid-cols-5 desktop:gap-3">
-          {visiblePokemonList.map(({ number, name, imageCode }) => (
-            <GoHubPokemonItem
-              key={number}
-              href={buildGoPokemonPath(number)}
-              number={number}
-              name={name}
-              imageCode={imageCode}
-            />
-          ))}
-        </ul>
+        <GoHubPokemonGrid pokemonList={visiblePokemonList} />
       ) : (
         <EmptyState
           title="검색하신 이름의 포켓몬이 없어요"

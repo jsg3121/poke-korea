@@ -1,7 +1,10 @@
 import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
 import PageHeader from '~/components/pageHeader/PageHeader.component'
 
-import { getGoRaidEntryLabel } from './modules/goRaidText.module'
+import {
+  getGoRaidEntryLabel,
+  getGoRaidTopNames,
+} from './modules/goRaidText.module'
 
 const LEGACY_SUFFIX = '(레거시)'
 
@@ -17,7 +20,7 @@ const GoRaidSummary = ({
   hasWeakTarget,
   topEntries,
 }: GoRaidSummaryProps) => {
-  const topNames = topEntries.map(getGoRaidEntryLabel).join(', ')
+  const topNames = getGoRaidTopNames(topEntries)
   const description = hasWeakTarget
     ? `${typeLabel} 타입이 약점인 레이드 보스에게 강한 포켓몬 순위와 추천 기술이에요.`
     : `${typeLabel} 타입 스페셜 어택을 쓰는 포켓몬끼리 상성 배율 없이(1배) 비교한 순위와 추천 기술이에요.`

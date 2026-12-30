@@ -4,6 +4,7 @@ import { PokemonType } from '~/graphql/typeGenerated'
 import { GO_SHADOW_ATTACK, GO_SHADOW_DEFENSE } from './go.constants'
 import { getGoForms, getGoMove } from './goData.module'
 import { GoForm, GoMove, GoRaidAttacker } from './goPokemon.types'
+import { hasWeakTarget } from './goWeakTarget.module'
 
 interface ScoredAttacker {
   attacker: Omit<GoRaidAttacker, 'percent'>
@@ -40,9 +41,7 @@ const getEffectiveness = (
   moveType: PokemonType,
   rankingType: PokemonType,
 ): number =>
-  moveType === rankingType && rankingType !== PokemonType.NORMAL
-    ? SUPER_EFFECTIVE
-    : 1
+  moveType === rankingType && hasWeakTarget(rankingType) ? SUPER_EFFECTIVE : 1
 
 const getMoveDamage = (
   move: GoMove,
