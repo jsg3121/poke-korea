@@ -5,7 +5,10 @@ import { useState } from 'react'
 import Chip from '~/components/chip/Chip.component'
 import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
 import GoRaidRankItem from '~/components/go/raid/GoRaidRankItem.component'
+import GoRaidTopCard from '~/components/go/raid/GoRaidTopCard.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
+
+import { GO_RAID_TOP_COUNT } from './modules/goRaidText.module'
 
 interface GoRaidRankingProps {
   typeLabel: string
@@ -23,6 +26,8 @@ const GoRaidRanking = ({ typeLabel, entries }: GoRaidRankingProps) => {
         !(isMegaExcluded && (isMega || isPrimal)),
     )
     .slice(0, GO_RAID_RANK_LIMIT)
+  const topEntries = visibleEntries.slice(0, GO_RAID_TOP_COUNT)
+  const restEntries = visibleEntries.slice(GO_RAID_TOP_COUNT)
 
   const handleClickShadowFilter = () => {
     setIsShadowExcluded((prev) => !prev)
@@ -68,11 +73,25 @@ const GoRaidRanking = ({ typeLabel, entries }: GoRaidRankingProps) => {
       <p role="status" className="sr-only">
         포켓몬 {visibleEntries.length}마리 표시 중
       </p>
-      <ol className="flex flex-col gap-2">
-        {visibleEntries.map((entry, index) => (
-          <GoRaidRankItem key={entry.id} rank={index + 1} entry={entry} />
+      <ol className="grid grid-cols-2 gap-x-4 gap-y-6 pt-1 desktop:mx-auto desktop:max-w-3xl desktop:grid-cols-3 desktop:gap-x-6">
+        {topEntries.map((entry, index) => (
+          <GoRaidTopCard key={entry.id} rank={index + 1} entry={entry} />
         ))}
       </ol>
+      {restEntries.length > 0 && (
+        <ol
+          start={GO_RAID_TOP_COUNT + 1}
+          className="mt-6 flex flex-col gap-2 desktop:mt-8"
+        >
+          {restEntries.map((entry, index) => (
+            <GoRaidRankItem
+              key={entry.id}
+              rank={GO_RAID_TOP_COUNT + index + 1}
+              entry={entry}
+            />
+          ))}
+        </ol>
+      )}
     </section>
   )
 }

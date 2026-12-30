@@ -1,3 +1,5 @@
+import { PokemonType } from '~/graphql/typeGenerated'
+
 export interface GoRaidEntryMove {
   name: string
   isLegacy: boolean
@@ -8,6 +10,7 @@ export interface GoRaidEntry {
   name: string
   href: string
   imageSrc: string
+  types: PokemonType[]
   isShadow: boolean
   /** 원시회귀는 포함하지 않는다 */
   isMega: boolean
