@@ -1,28 +1,61 @@
 'use client'
 
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useState } from 'react'
 
 import PokeballIcon from '~/assets/icons/pokeball.svg'
+import { GetGoPokemonListQuery } from '~/graphql/typeGenerated'
+import { useDebounce } from '~/hooks/useDebounce'
+import { useInfiniteScroll } from '~/hooks/useInfiniteScroll'
+import Button from '~/components/button/Button.component'
 import EmptyState from '~/components/emptyState/EmptyState.component'
+import GoHubPagination from '~/components/go/hub/GoHubPagination.component'
 import SearchInput from '~/components/input/SearchInput.component'
 
-import { GoHubPokemon } from './goHub.types'
 import GoHubPokemonGrid from './GoHubPokemonGrid.container'
+import { useGoHubPokemonList } from './hooks/useGoHubPokemonList'
+import { buildGoHubPath } from './utils/goHubPage.util'
+import {
+  GO_HUB_SEARCH_MAX_LENGTH,
+  limitGoHubKeyword,
+} from './utils/goHubSearch.util'
 
 interface GoHubPokemonListProps {
-  pokemonList: ReadonlyArray<GoHubPokemon>
+  startPage: number
+  initialData: GetGoPokemonListQuery
 }
 
-const GoHubPokemonList = ({ pokemonList }: GoHubPokemonListProps) => {
+const GoHubPokemonList = ({
+  startPage,
+  initialData,
+}: GoHubPokemonListProps) => {
   const [keyword, setKeyword] = useState('')
-  const query = useDeferredValue(keyword.trim().toLowerCase())
-  const visiblePokemonList = useMemo(
-    () => pokemonList.filter(({ name }) => name.toLowerCase().includes(query)),
-    [pokemonList, query],
-  )
+  const [search, debounceSearch] = useDebounce()
+  const {
+    edges,
+    totalCount,
+    hasNextPage,
+    isLoading,
+    isLoadingMore,
+    hasError,
+    loadMore,
+    retry,
+  } = useGoHubPokemonList({ startPage, initialData, search })
+  const sentinelRef = useInfiniteScroll({
+    hasNextPage,
+    loadMore,
+    rootMargin: '0px 0px 300px 0px',
+    dependencies: [edges],
+    enabled: !isLoadingMore && !hasError,
+  })
+
+  const isSearching = search !== ''
+  const isEmpty = edges.length === 0 && !isLoading && !hasError
+  const { totalPages } = initialData.getGoPokemonList
 
   const handleChangeKeyword = (value: string) => {
-    setKeyword(value)
+    const limitedKeyword = limitGoHubKeyword(value)
+    setKeyword(limitedKeyword)
+    debounceSearch(limitedKeyword.trim())
   }
 
   return (
@@ -42,25 +75,64 @@ const GoHubPokemonList = ({ pokemonList }: GoHubPokemonListProps) => {
           placeholder="포켓몬 이름으로 검색하세요"
           value={keyword}
           onChange={handleChangeKeyword}
+          maxLength={GO_HUB_SEARCH_MAX_LENGTH}
           autoComplete="off"
           spellCheck={false}
         />
         <p role="status" className="text-sm text-primary-3">
-          포켓몬{' '}
-          <strong className="text-base font-semibold text-primary-4 desktop:text-lg">
-            {visiblePokemonList.length}
-          </strong>
-          마리
+          {isLoading && '포켓몬을 찾는 중'}
+          {!isLoading && (edges.length > 0 || isEmpty) && (
+            <>
+              포켓몬{' '}
+              <strong className="text-base font-semibold text-primary-4 desktop:text-lg">
+                {totalCount}
+              </strong>
+              마리
+            </>
+          )}
         </p>
       </div>
 
-      {visiblePokemonList.length > 0 ? (
-        <GoHubPokemonGrid pokemonList={visiblePokemonList} />
-      ) : (
+      {isEmpty ? (
         <EmptyState
           title="검색하신 이름의 포켓몬이 없어요"
           description="다른 이름으로 다시 검색해 보세요"
           icon={<PokeballIcon />}
+        />
+      ) : (
+        <GoHubPokemonGrid
+          edges={edges}
+          isLoading={isLoading || isLoadingMore}
+        />
+      )}
+
+      {isLoadingMore && (
+        <p role="status" className="sr-only">
+          포켓몬을 더 불러오는 중
+        </p>
+      )}
+
+      {hasError && (
+        <div className="flex flex-col items-center gap-3 pt-8">
+          <p role="alert" className="text-sm text-primary-4 desktop:text-base">
+            포켓몬을 불러오지 못했어요
+          </p>
+          <Button variant="secondary" onClick={retry}>
+            다시 시도
+          </Button>
+        </div>
+      )}
+
+      <div ref={sentinelRef} aria-hidden="true" />
+
+      {!isSearching && (
+        <GoHubPagination
+          previousHref={
+            startPage > 1 ? buildGoHubPath(startPage - 1) : undefined
+          }
+          nextHref={
+            startPage < totalPages ? buildGoHubPath(startPage + 1) : undefined
+          }
         />
       )}
     </section>

@@ -1,49 +1,77 @@
 import { memo } from 'react'
 
+import { GoPokemonListItemFragment } from '~/graphql/typeGenerated'
 import { getImageSrc } from '~/modules/image.module'
-import { pokemonNumberFormat } from '~/modules/pokemonCard.module'
-import Image from '~/components/Image.component'
-import IntentLink from '~/components/link/IntentLink.component'
+import {
+  getBackgroundColor,
+  getNameHeaderClass,
+  pokemonNumberFormat,
+} from '~/modules/pokemonCard.module'
+import PokemonCardShell from '~/components/pokemonCard/PokemonCardShell.component'
 
 interface GoHubPokemonItemProps {
   href: string
-  number: number
-  name: string
-  imageCode: string
+  pokemon: GoPokemonListItemFragment
+  isHighPriority: boolean
 }
+
+const STAT_ROWS: ReadonlyArray<{
+  label: string
+  key: 'attack' | 'defense' | 'stamina'
+}> = [
+  { label: '공격', key: 'attack' },
+  { label: '방어', key: 'defense' },
+  { label: '체력', key: 'stamina' },
+]
 
 const GoHubPokemonItem = ({
   href,
-  number,
-  name,
-  imageCode,
+  pokemon,
+  isHighPriority,
 }: GoHubPokemonItemProps) => {
+  const { number, name, imageCode, types, maxCp } = pokemon
+
   return (
-    <li className="[contain-intrinsic-size:auto_3.75rem] [content-visibility:auto]">
-      <IntentLink
-        href={href}
-        className="flex h-full min-h-touch w-full min-w-0 items-center gap-2 rounded-2xl border border-solid border-primary-2 px-3 py-2 transition-colors hover:border-primary-4 hover:bg-primary-2 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-4"
-      >
-        <span className="block h-10 w-10 shrink-0">
-          <Image
-            alt=""
-            src={getImageSrc({ imageCode, isShiny: false })}
-            width="100%"
-            height="100%"
-            imageSize={{ width: 40, height: 40 }}
-            loading="lazy"
-          />
-        </span>
-        <span className="flex min-w-0 flex-col">
-          <span className="text-xs text-primary-3">
+    <PokemonCardShell
+      href={href}
+      backgroundColor={getBackgroundColor(types)}
+      types={types}
+      imageSrc={getImageSrc({ imageCode, isShiny: false })}
+      imageAlt={`${name} 포켓몬 이미지`}
+      imageSize={{ width: 160, height: 160 }}
+      isHighPriority={isHighPriority}
+      ariaLabel={`포켓몬 ${name} 카드`}
+      header={
+        <div className="flex w-full flex-wrap content-start items-start justify-between gap-x-2 gap-y-0.5 border-b border-solid border-card-accent pb-1">
+          <p className="flex-shrink-0 text-xs font-medium leading-tight text-black-2 desktop:text-base">
             No.{pokemonNumberFormat(number)}
-          </span>
-          <span className="break-keep text-base font-semibold text-primary-4">
+          </p>
+          <h3
+            className={`break-keep font-semibold leading-tight text-black ${getNameHeaderClass(name)}`}
+          >
             {name}
-          </span>
-        </span>
-      </IntentLink>
-    </li>
+          </h3>
+        </div>
+      }
+    >
+      <dl
+        className="mt-2 grid w-full grid-cols-2 gap-x-2 pl-2 text-2xs leading-4 desktop:mt-4 desktop:gap-x-4 desktop:text-sm desktop:leading-6"
+        aria-label="능력치"
+      >
+        <div className="col-span-2 flex justify-between gap-1">
+          <dt className="whitespace-nowrap">최대 CP (레벨 50)</dt>
+          <dd className="font-bold text-black">
+            {maxCp.toLocaleString('ko-KR')}
+          </dd>
+        </div>
+        {STAT_ROWS.map(({ label, key }) => (
+          <div key={key} className="flex justify-between gap-1">
+            <dt className="whitespace-nowrap">{label}</dt>
+            <dd className="font-bold text-black">{pokemon[key]}</dd>
+          </div>
+        ))}
+      </dl>
+    </PokemonCardShell>
   )
 }
 

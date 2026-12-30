@@ -1,26 +1,38 @@
 import { memo } from 'react'
 
 import GoHubPokemonItem from '~/components/go/hub/GoHubPokemonItem.component'
+import PokemonCardSkeleton from '~/components/pokemonCard/PokemonCardSkeleton.component'
 
 import { buildGoPokemonPath } from '../shared/goPath.module'
-import { GoHubPokemon } from './goHub.types'
+import { GoHubPokemonEdges } from './goHub.types'
+
+const SKELETON_COUNT = 4
+
+const HIGH_PRIORITY_COUNT = 10
 
 interface GoHubPokemonGridProps {
-  pokemonList: ReadonlyArray<GoHubPokemon>
+  edges: GoHubPokemonEdges
+  isLoading: boolean
 }
 
-const GoHubPokemonGrid = ({ pokemonList }: GoHubPokemonGridProps) => {
+const GoHubPokemonGrid = ({ edges, isLoading }: GoHubPokemonGridProps) => {
   return (
-    <ul className="grid grid-cols-2 gap-2 desktop:grid-cols-5 desktop:gap-3">
-      {pokemonList.map(({ number, name, imageCode }) => (
-        <GoHubPokemonItem
-          key={number}
-          href={buildGoPokemonPath(number)}
-          number={number}
-          name={name}
-          imageCode={imageCode}
-        />
+    <ul className="grid w-full grid-cols-2 justify-items-center gap-x-4 gap-y-6 desktop:grid-cols-5">
+      {edges.map(({ node }, index) => (
+        <li key={node.id} className="w-full">
+          <GoHubPokemonItem
+            href={buildGoPokemonPath(node.number)}
+            pokemon={node}
+            isHighPriority={index < HIGH_PRIORITY_COUNT}
+          />
+        </li>
       ))}
+      {isLoading &&
+        Array.from({ length: SKELETON_COUNT }, (_, index) => (
+          <li key={`skeleton-${index}`} className="w-full">
+            <PokemonCardSkeleton />
+          </li>
+        ))}
     </ul>
   )
 }
