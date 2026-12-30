@@ -24,7 +24,7 @@ const GoRaidAttackers = ({
   const hasWeakTarget = pokemonType !== PokemonType.NORMAL
 
   return (
-    <section className="mx-auto w-full max-w-[1280px] px-4 pb-20 pt-6 desktop:pb-10 desktop:pt-8">
+    <section className="mx-auto w-full max-w-[1280px] px-4 pb-8">
       <GoRaidSummary
         typeLabel={typeLabel}
         hasWeakTarget={hasWeakTarget}
