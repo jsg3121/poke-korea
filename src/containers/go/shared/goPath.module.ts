@@ -14,7 +14,7 @@ export const buildGoRaidPath = (type: PokemonType): string =>
 /**
  * 원시회귀 폼인지 확인한다.
  *
- * @param formId - GoForm.id
+ * @param formId - GoPokemonForm.id 또는 GoRaidAttacker.formId
  */
 export const isGoPrimal = (formId: string): boolean =>
   formId.split('_').includes('primal')

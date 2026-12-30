@@ -1,3 +1,4 @@
+import { GoPokemonFormFragment } from '~/graphql/typeGenerated'
 import { getImageSrc } from '~/modules/image.module'
 import { getTypeLabel } from '~/modules/typeParams.module'
 import GoMoveTable from '~/components/go/pokemon/GoMoveTable.component'
@@ -6,20 +7,16 @@ import Image from '~/components/Image.component'
 import StatBar from '~/components/statBar/StatBar.component'
 import Tag from '~/components/tag/Tag.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
-import { calculateGoMaxCp } from '~/containers/go/shared/goCalc.module'
-import { GoForm } from '~/containers/go/shared/goPokemon.types'
 
 import GoPokemonShadow from './GoPokemonShadow.container'
 import { getGoMoveRows } from './utils/goMoves.util'
-import { getGoRaidRanks } from './utils/goRaidRanks.util'
+import { toGoRaidRanks } from './utils/goRaidRanks.util'
 
 const SUB_HEADING_CLASS =
   'mb-3 text-lg font-bold leading-tight text-primary-1 desktop:text-xl'
 
-const MAX_CP_LEVELS = [50, 40] as const
-
 interface GoPokemonFormProps {
-  form: GoForm
+  form: GoPokemonFormFragment
   isFirst: boolean
 }
 
@@ -30,6 +27,10 @@ const GoPokemonForm = ({ form, isFirst }: GoPokemonFormProps) => {
     { label: '공격', value: form.attack },
     { label: '방어', value: form.defense },
     { label: '체력', value: form.stamina },
+  ]
+  const maxCps = [
+    { level: 50, value: form.maxCpLevel50 },
+    { level: 40, value: form.maxCpLevel40 },
   ]
 
   return (
@@ -69,7 +70,7 @@ const GoPokemonForm = ({ form, isFirst }: GoPokemonFormProps) => {
           </ul>
 
           <dl className="mt-4 grid grid-cols-2 gap-2">
-            {MAX_CP_LEVELS.map((level) => (
+            {maxCps.map(({ level, value }) => (
               <div
                 key={level}
                 className="rounded-xl bg-primary-1 px-3 py-2 text-center text-primary-4"
@@ -78,7 +79,7 @@ const GoPokemonForm = ({ form, isFirst }: GoPokemonFormProps) => {
                   최대 CP (레벨 {level})
                 </dt>
                 <dd className="m-0 text-xl font-bold desktop:text-2xl">
-                  {calculateGoMaxCp(form, level).toLocaleString('ko-KR')}
+                  {value.toLocaleString('ko-KR')}
                 </dd>
               </div>
             ))}
@@ -100,12 +101,18 @@ const GoPokemonForm = ({ form, isFirst }: GoPokemonFormProps) => {
           <GoMoveTable
             title="노말 어택"
             caption={`${form.name} 노말 어택 목록 (레이드·체육관 기준)`}
-            moves={getGoMoveRows(form.fastMoves, form.legacyMoves)}
+            moves={getGoMoveRows(
+              form.moves.fastMoves,
+              form.moves.legacyMoveIds,
+            )}
           />
           <GoMoveTable
             title="스페셜 어택"
             caption={`${form.name} 스페셜 어택 목록 (레이드·체육관 기준)`}
-            moves={getGoMoveRows(form.chargedMoves, form.legacyMoves)}
+            moves={getGoMoveRows(
+              form.moves.chargedMoves,
+              form.moves.legacyMoveIds,
+            )}
           />
         </div>
       </div>
@@ -113,7 +120,7 @@ const GoPokemonForm = ({ form, isFirst }: GoPokemonFormProps) => {
       <div>
         <h3 className={SUB_HEADING_CLASS}>레이드 티어</h3>
         <GoRaidRankList
-          ranks={getGoRaidRanks(form.id, false)}
+          ranks={toGoRaidRanks(form.raidRanks)}
           rankLimit={GO_RAID_RANK_LIMIT}
         />
       </div>

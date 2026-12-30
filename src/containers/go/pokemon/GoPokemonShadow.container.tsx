@@ -1,26 +1,29 @@
+import {
+  GoMoveSetFragment,
+  GoPokemonFormFragment,
+} from '~/graphql/typeGenerated'
 import GoRaidRankList from '~/components/go/pokemon/GoRaidRankList.component'
 import {
   GO_RAID_RANK_LIMIT,
   GO_SHADOW_ATTACK,
   GO_SHADOW_DEFENSE,
 } from '~/containers/go/shared/go.constants'
-import { GoForm, GoMoveSet } from '~/containers/go/shared/goPokemon.types'
 
 import { getShadowMoveDifferences } from './utils/goMoves.util'
-import { getGoRaidRanks } from './utils/goRaidRanks.util'
+import { toGoRaidRanks } from './utils/goRaidRanks.util'
 
 const HEADING_CLASS = 'mb-2 text-base font-semibold text-primary-1'
 
 const TEXT_CLASS = 'text-base leading-relaxed text-primary-1'
 
 interface GoPokemonShadowProps {
-  form: GoForm
-  shadow: GoMoveSet
+  form: GoPokemonFormFragment
+  shadow: GoMoveSetFragment
 }
 
 const GoPokemonShadow = ({ form, shadow }: GoPokemonShadowProps) => {
   const headingId = `go-shadow-${form.id}`
-  const moveDifferences = getShadowMoveDifferences(form, shadow)
+  const moveDifferences = getShadowMoveDifferences(form.moves, shadow)
   const battleStats = [
     { label: '공격', base: form.attack, multiplier: GO_SHADOW_ATTACK },
     { label: '방어', base: form.defense, multiplier: GO_SHADOW_DEFENSE },
@@ -83,7 +86,7 @@ const GoPokemonShadow = ({ form, shadow }: GoPokemonShadowProps) => {
       <div>
         <h4 className={HEADING_CLASS}>그림자 레이드 티어</h4>
         <GoRaidRankList
-          ranks={getGoRaidRanks(form.id, true)}
+          ranks={toGoRaidRanks(form.shadowRaidRanks)}
           rankLimit={GO_RAID_RANK_LIMIT}
         />
       </div>

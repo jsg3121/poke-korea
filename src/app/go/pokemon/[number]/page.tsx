@@ -1,9 +1,15 @@
-import { Fragment } from 'react'
+import { cache, Fragment } from 'react'
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { getGoWebPageJsonLd } from '~/constants/goJsonLd'
-import { getGoFormsBySlug } from '~/containers/go/pokemon/utils/goPokemonParams.util'
+import { GetGoPokemonDocument } from '~/graphql/gqlGenerated'
+import {
+  GetGoPokemonQuery,
+  GetGoPokemonQueryVariables,
+} from '~/graphql/typeGenerated'
+import { initializeApollo } from '~/modules/apolloClient.module'
+import { parseGoPokemonNumber } from '~/containers/go/pokemon/utils/goPokemonParams.util'
 import {
   buildGoPokemonPath,
   GO_PATH,
@@ -19,27 +25,42 @@ interface GoPokemonPageProps {
   params: Promise<{ number: string }>
 }
 
+const fetchGoPokemon = cache(async (slug: string) => {
+  const number = parseGoPokemonNumber(slug)
+  if (number === undefined) return null
+
+  const { data } = await initializeApollo().query<
+    GetGoPokemonQuery,
+    GetGoPokemonQueryVariables
+  >({
+    query: GetGoPokemonDocument,
+    variables: { number },
+  })
+  return data.getGoPokemon ?? null
+})
+
 export const generateMetadata = async ({
   params,
 }: GoPokemonPageProps): Promise<Metadata> => {
   const { number: slug } = await params
-  const forms = getGoFormsBySlug(slug)
+  const pokemon = await fetchGoPokemon(slug)
 
-  if (forms.length === 0) {
+  if (!pokemon) {
     return { title: '포켓몬을 찾을 수 없습니다' }
   }
 
-  return generateGoPokemonMetadata(forms)
+  return generateGoPokemonMetadata(pokemon.forms)
 }
 
 const GoPokemonPage = async ({ params }: GoPokemonPageProps) => {
   const { number: slug } = await params
-  const forms = getGoFormsBySlug(slug)
+  const pokemon = await fetchGoPokemon(slug)
 
-  if (forms.length === 0) {
+  if (!pokemon) {
     notFound()
   }
 
+  const { forms, sourceUpdatedAt } = pokemon
   const [{ name, number }] = forms
   const path = buildGoPokemonPath(number)
   const { title, description } = getGoPokemonSeoText(forms)
@@ -55,7 +76,7 @@ const GoPokemonPage = async ({ params }: GoPokemonPageProps) => {
 
   return (
     <Fragment>
-      <GoPokemon forms={forms} />
+      <GoPokemon forms={forms} sourceUpdatedAt={sourceUpdatedAt} />
       <script
         id="go-pokemon-webpage-jsonLd"
         type="application/ld+json"

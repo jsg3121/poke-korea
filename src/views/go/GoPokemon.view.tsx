@@ -1,18 +1,18 @@
+import { GoPokemonFormFragment } from '~/graphql/typeGenerated'
 import LinkButton from '~/components/button/LinkButton.component'
 import GoPokemonGuide from '~/components/go/pokemon/GoPokemonGuide.component'
 import GoDataNotice from '~/components/go/shared/GoDataNotice.component'
 import PageHeader from '~/components/pageHeader/PageHeader.component'
 import GoPokemonForm from '~/containers/go/pokemon/GoPokemonForm.container'
-import { getGoDataMeta } from '~/containers/go/shared/goData.module'
 import { GO_PATH } from '~/containers/go/shared/goPath.module'
-import { GoForm } from '~/containers/go/shared/goPokemon.types'
 
 interface GoPokemonProps {
   /** 기본 폼이 첫 번째다 */
-  forms: ReadonlyArray<GoForm>
+  forms: ReadonlyArray<GoPokemonFormFragment>
+  sourceUpdatedAt: string
 }
 
-const GoPokemon = ({ forms }: GoPokemonProps) => {
+const GoPokemon = ({ forms, sourceUpdatedAt }: GoPokemonProps) => {
   return (
     <section className="mx-auto w-full max-w-[1280px] px-4 pb-8">
       <PageHeader
@@ -30,7 +30,7 @@ const GoPokemon = ({ forms }: GoPokemonProps) => {
         </LinkButton>
       </div>
 
-      <GoDataNotice sourceUpdatedAt={getGoDataMeta().sourceUpdatedAt} />
+      <GoDataNotice sourceUpdatedAt={sourceUpdatedAt} />
     </section>
   )
 }
