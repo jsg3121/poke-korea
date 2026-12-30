@@ -1,11 +1,12 @@
 import { Fragment } from 'react'
 
 import { getGoWebPageJsonLd } from '~/constants/goJsonLd'
+import { GetGoPokemonListDocument } from '~/graphql/gqlGenerated'
 import {
-  getGoDataMeta,
-  getGoForms,
-  getGoFormsByNumber,
-} from '~/containers/go/shared/goData.module'
+  GetGoPokemonListQuery,
+  GetGoPokemonListQueryVariables,
+} from '~/graphql/typeGenerated'
+import { initializeApollo } from '~/modules/apolloClient.module'
 import { GO_PATH } from '~/containers/go/shared/goPath.module'
 import GoHub from '~/views/go/GoHub.view'
 
@@ -17,22 +18,22 @@ import {
 
 export const metadata = GO_HUB_META
 
-const GoHubPage = () => {
-  const pokemonList = getGoForms()
-    .filter(({ kind }) => kind === 'base')
-    .map(({ id, number, name, imageCode }) => {
-      const otherFormNames = getGoFormsByNumber(number)
-        .filter((form) => form.id !== id)
-        .map((form) => form.name)
+const GO_HUB_PAGE_SIZE = 20
 
-      return {
-        number,
-        name,
-        imageCode,
-        ...(otherFormNames.length > 0 && { otherFormNames }),
-      }
-    })
-  const { sourceUpdatedAt } = getGoDataMeta()
+const GoHubPage = async () => {
+  const { data } = await initializeApollo().query<
+    GetGoPokemonListQuery,
+    GetGoPokemonListQueryVariables
+  >({
+    query: GetGoPokemonListDocument,
+    variables: { input: { page: 1, size: GO_HUB_PAGE_SIZE } },
+  })
+  const { edges, sourceUpdatedAt } = data.getGoPokemonList
+  const pokemonList = edges.map(({ node: { number, name, imageCode } }) => ({
+    number,
+    name,
+    imageCode,
+  }))
   const webPageJsonLd = getGoWebPageJsonLd({
     name: GO_HUB_TITLE,
     description: GO_HUB_DESCRIPTION,

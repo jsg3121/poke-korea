@@ -17,12 +17,7 @@ const GoHubPokemonList = ({ pokemonList }: GoHubPokemonListProps) => {
   const [keyword, setKeyword] = useState('')
   const query = useDeferredValue(keyword.trim().toLowerCase())
   const visiblePokemonList = useMemo(
-    () =>
-      pokemonList.filter(({ name, otherFormNames = [] }) =>
-        [name, ...otherFormNames].some((formName) =>
-          formName.toLowerCase().includes(query),
-        ),
-      ),
+    () => pokemonList.filter(({ name }) => name.toLowerCase().includes(query)),
     [pokemonList, query],
   )
 

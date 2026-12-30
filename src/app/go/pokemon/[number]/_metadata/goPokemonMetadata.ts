@@ -1,10 +1,9 @@
 import { Metadata } from 'next'
 
 import { createMetadata } from '~/constants/seoMetaData'
+import { GoPokemonFormFragment } from '~/graphql/typeGenerated'
 import { getGoMoveRows } from '~/containers/go/pokemon/utils/goMoves.util'
-import { calculateGoMaxCp } from '~/containers/go/shared/goCalc.module'
 import { buildGoPokemonPath } from '~/containers/go/shared/goPath.module'
-import { GoForm } from '~/containers/go/shared/goPokemon.types'
 
 interface GoPokemonSeoText {
   title: string
@@ -17,21 +16,20 @@ interface GoPokemonSeoText {
  * @param forms - 한 도감번호의 폼 목록. 비어 있지 않고 기본 폼이 첫 번째다
  */
 export const getGoPokemonSeoText = (
-  forms: ReadonlyArray<GoForm>,
+  forms: ReadonlyArray<GoPokemonFormFragment>,
 ): GoPokemonSeoText => {
-  const [baseForm] = forms
-  const { name, attack, defense, stamina, legacyMoves } = baseForm
-  const [level50, level40] = ([50, 40] as const).map((level) =>
-    calculateGoMaxCp(baseForm, level).toLocaleString('ko-KR'),
-  )
-  const fastCount = getGoMoveRows(baseForm.fastMoves, legacyMoves).length
-  const chargedCount = getGoMoveRows(baseForm.chargedMoves, legacyMoves).length
+  const [{ name, attack, defense, stamina, moves, ...baseForm }] = forms
+  const level50 = baseForm.maxCpLevel50.toLocaleString('ko-KR')
+  const level40 = baseForm.maxCpLevel40.toLocaleString('ko-KR')
+  const { fastMoves, chargedMoves, legacyMoveIds } = moves
+  const fastCount = getGoMoveRows(fastMoves, legacyMoveIds).length
+  const chargedCount = getGoMoveRows(chargedMoves, legacyMoveIds).length
 
   const contents = [
     `노말 어택 ${fastCount}개와 스페셜 어택 ${chargedCount}개 기술`,
     '레이드 티어',
     ...(forms.length > 1 ? [`다른 폼 ${forms.length - 1}개`] : []),
-    ...(forms.some((form) => form.shadow !== null) ? ['그림자 정보'] : []),
+    ...(forms.some((form) => form.shadow) ? ['그림자 정보'] : []),
   ].join(', ')
 
   return {
@@ -41,7 +39,7 @@ export const getGoPokemonSeoText = (
 }
 
 export const generateGoPokemonMetadata = (
-  forms: ReadonlyArray<GoForm>,
+  forms: ReadonlyArray<GoPokemonFormFragment>,
 ): Metadata => {
   const { title, description } = getGoPokemonSeoText(forms)
 

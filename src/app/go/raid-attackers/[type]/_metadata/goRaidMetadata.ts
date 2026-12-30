@@ -4,16 +4,19 @@ import { getGoWebPageJsonLd } from '~/constants/goJsonLd'
 import { createMetadata } from '~/constants/seoMetaData'
 import { PokemonType } from '~/graphql/typeGenerated'
 import { getTypeLabel } from '~/modules/typeParams.module'
-import { getGoRaidEntries } from '~/containers/go/raid/modules/goRaidEntry.module'
+import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
 import {
   getGoRaidTopNames,
   GO_RAID_TOP_COUNT,
 } from '~/containers/go/raid/modules/goRaidText.module'
 import { buildGoRaidPath, GO_PATH } from '~/containers/go/shared/goPath.module'
 
-const buildGoRaidSeoText = (type: PokemonType) => {
+const buildGoRaidSeoText = (
+  type: PokemonType,
+  entries: ReadonlyArray<GoRaidEntry>,
+) => {
   const label = getTypeLabel(type)
-  const topNames = getGoRaidTopNames(getGoRaidEntries(type))
+  const topNames = getGoRaidTopNames(entries)
 
   return {
     title: `포켓몬고 ${label} 타입 레이드 티어 - 추천 포켓몬과 기술`,
@@ -21,16 +24,20 @@ const buildGoRaidSeoText = (type: PokemonType) => {
   }
 }
 
-export const generateGoRaidMetadata = (type: PokemonType): Metadata => {
-  const { title, description } = buildGoRaidSeoText(type)
+export const generateGoRaidMetadata = (
+  type: PokemonType,
+  entries: ReadonlyArray<GoRaidEntry>,
+): Metadata => {
+  const { title, description } = buildGoRaidSeoText(type, entries)
 
   return createMetadata(title, description, buildGoRaidPath(type), title)
 }
 
 export const buildGoRaidJsonLd = (
   type: PokemonType,
+  entries: ReadonlyArray<GoRaidEntry>,
 ): Record<string, unknown> => {
-  const { title, description } = buildGoRaidSeoText(type)
+  const { title, description } = buildGoRaidSeoText(type, entries)
   const path = buildGoRaidPath(type)
 
   return getGoWebPageJsonLd({

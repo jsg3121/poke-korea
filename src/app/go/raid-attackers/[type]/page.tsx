@@ -1,10 +1,17 @@
-import { Fragment } from 'react'
+import { cache, Fragment } from 'react'
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { getGoRaidEntries } from '~/containers/go/raid/modules/goRaidEntry.module'
+import { GetGoRaidAttackersDocument } from '~/graphql/gqlGenerated'
+import {
+  GetGoRaidAttackersQuery,
+  GetGoRaidAttackersQueryVariables,
+  PokemonType,
+} from '~/graphql/typeGenerated'
+import { initializeApollo } from '~/modules/apolloClient.module'
+import { toGoRaidEntry } from '~/containers/go/raid/modules/goRaidEntry.module'
 import { parseGoRaidTypeSlug } from '~/containers/go/raid/modules/goRaidType.module'
-import { getGoDataMeta } from '~/containers/go/shared/goData.module'
+import { GO_RAID_FILTER_POOL } from '~/containers/go/shared/go.constants'
 import GoRaidAttackers from '~/views/go/GoRaidAttackers.view'
 
 import {
@@ -16,6 +23,22 @@ interface GoRaidAttackersPageProps {
   params: Promise<{ type: string }>
 }
 
+const fetchGoRaid = cache(async (type: PokemonType) => {
+  const { data } = await initializeApollo().query<
+    GetGoRaidAttackersQuery,
+    GetGoRaidAttackersQueryVariables
+  >({
+    query: GetGoRaidAttackersDocument,
+    variables: { type, limit: GO_RAID_FILTER_POOL },
+  })
+  const { attackers, sourceUpdatedAt } = data.getGoRaidAttackers
+
+  return {
+    entries: attackers.map((attacker) => toGoRaidEntry(attacker, type)),
+    sourceUpdatedAt,
+  }
+})
+
 export const generateMetadata = async ({
   params,
 }: GoRaidAttackersPageProps): Promise<Metadata> => {
@@ -26,7 +49,9 @@ export const generateMetadata = async ({
     return { title: '타입을 찾을 수 없습니다' }
   }
 
-  return generateGoRaidMetadata(pokemonType)
+  const { entries } = await fetchGoRaid(pokemonType)
+
+  return generateGoRaidMetadata(pokemonType, entries)
 }
 
 const GoRaidAttackersPage = async ({ params }: GoRaidAttackersPageProps) => {
@@ -37,14 +62,15 @@ const GoRaidAttackersPage = async ({ params }: GoRaidAttackersPageProps) => {
     notFound()
   }
 
-  const webPageJsonLd = buildGoRaidJsonLd(pokemonType)
+  const { entries, sourceUpdatedAt } = await fetchGoRaid(pokemonType)
+  const webPageJsonLd = buildGoRaidJsonLd(pokemonType, entries)
 
   return (
     <Fragment>
       <GoRaidAttackers
         pokemonType={pokemonType}
-        entries={getGoRaidEntries(pokemonType)}
-        sourceUpdatedAt={getGoDataMeta().sourceUpdatedAt}
+        entries={entries}
+        sourceUpdatedAt={sourceUpdatedAt}
       />
       <script
         id="go-raid-attackers-webpage-jsonLd"

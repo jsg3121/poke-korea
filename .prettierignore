@@ -3,9 +3,6 @@ src/graphql/gqlGenerated.ts
 src/graphql/typeGenerated.ts
 src/graphql/schema.graphql
 
-# scripts/go-data/generate.mjs 생성물 — 배열 항목 하나를 한 줄로 쓴다
-data/go
-
 # 사람이 쓰는 문서 — 지침과 릴리즈 노트는 포맷 대상이 아니다.
 # Prettier가 blockquote 연속 줄을 한 줄로 접어 내용이 훼손된다
 # (`> **루트 브랜치**: ...` + `> **포함 PR**: ...` → 한 줄).

@@ -970,3 +970,52 @@ query GetChampionsTournamentDetail($externalId: String!) {
     ...ChampionsTournamentDetail
   }
 }
+
+# ========== Pokemon GO Queries ==========
+
+query GetGoPokemonList($input: GoPokemonListInput!) {
+  getGoPokemonList(input: $input) {
+    totalCount
+    totalPages
+    sourceUpdatedAt
+    pageInfo {
+      hasNextPage
+      hasPreviousPage
+      startCursor
+      endCursor
+    }
+    edges {
+      cursor
+      node {
+        ...GoPokemonListItem
+      }
+    }
+  }
+}
+
+query GetGoPokemon($number: Int!) {
+  getGoPokemon(number: $number) {
+    number
+    sourceUpdatedAt
+    forms {
+      ...GoPokemonForm
+    }
+  }
+}
+
+query GetGoRaidAttackers($type: PokemonType!, $limit: Int) {
+  getGoRaidAttackers(type: $type, limit: $limit) {
+    type
+    sourceUpdatedAt
+    attackers {
+      ...GoRaidAttacker
+    }
+  }
+}
+
+query GetGoPokemonNumbers {
+  getGoPokemonNumbers {
+    numbers
+    sourceUpdatedAt
+  }
+}

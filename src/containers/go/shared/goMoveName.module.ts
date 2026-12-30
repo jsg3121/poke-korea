@@ -1,7 +1,6 @@
-import { PokemonType } from '~/graphql/typeGenerated'
+import { GoMoveFragment, PokemonType } from '~/graphql/typeGenerated'
 import { getTypeLabel } from '~/modules/typeParams.module'
 
-import { GoMove } from './goPokemon.types'
 import { hasWeakTarget } from './goWeakTarget.module'
 
 /** 타입마다 ID가 따로 있는 잠재파워인지 확인한다. */
@@ -14,7 +13,7 @@ export const isHiddenPower = (moveId: string): boolean =>
  * @param rankingType - 순위의 공격 타입. 노말 순위는 잠재파워 타입을 가리지 않아 이름만 적는다
  */
 export const getGoMoveName = (
-  move: GoMove,
+  move: GoMoveFragment,
   rankingType: PokemonType,
 ): string =>
   isHiddenPower(move.id) && hasWeakTarget(rankingType)
