@@ -1,5 +1,5 @@
 import GoBadge from '~/components/go/shared/GoBadge.component'
-import Image from '~/components/Image.component'
+import GoPokemonImage from '~/components/go/shared/GoPokemonImage.component'
 import IntentLink from '~/components/link/IntentLink.component'
 
 import { GoRaidEntry } from './goRaidEntry.types'
@@ -17,16 +17,12 @@ const GoRaidRankItem = ({ rank, entry }: GoRaidRankItemProps) => {
         {rank}
         <span className="sr-only">위</span>
       </span>
-      <span className="block h-12 w-12 shrink-0 desktop:h-16 desktop:w-16">
-        <Image
-          alt={`${entry.name}의 이미지`}
-          src={entry.imageSrc}
-          width="100%"
-          height="100%"
-          imageSize={{ width: 64, height: 64 }}
-          loading="lazy"
-        />
-      </span>
+      <GoPokemonImage
+        src={entry.imageSrc}
+        alt={`${entry.name}의 이미지`}
+        imageSize={{ width: 64, height: 64 }}
+        sizeClassName="h-12 w-12 desktop:h-16 desktop:w-16"
+      />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
           <IntentLink

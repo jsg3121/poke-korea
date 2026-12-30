@@ -29,6 +29,7 @@ export const toGoRaidEntry = (
     name,
     href: buildGoPokemonPath(number),
     imageSrc: getImageSrc({ imageCode, isShiny: false }),
+    types: attacker.types,
     isShadow,
     isMega: kind === GoFormKind.MEGA && !isPrimal,
     isPrimal,

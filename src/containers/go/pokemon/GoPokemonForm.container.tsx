@@ -3,7 +3,7 @@ import { getImageSrc } from '~/modules/image.module'
 import { getTypeLabel } from '~/modules/typeParams.module'
 import GoMoveTable from '~/components/go/pokemon/GoMoveTable.component'
 import GoRaidRankList from '~/components/go/pokemon/GoRaidRankList.component'
-import Image from '~/components/Image.component'
+import GoPokemonImage from '~/components/go/shared/GoPokemonImage.component'
 import StatBar from '~/components/statBar/StatBar.component'
 import Tag from '~/components/tag/Tag.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
@@ -39,17 +39,13 @@ const GoPokemonForm = ({ form, isFirst }: GoPokemonFormProps) => {
       className="flex w-full flex-col gap-6 rounded-2xl bg-primary-4 p-4 desktop:gap-8 desktop:p-6"
     >
       <div className="flex flex-col items-center gap-4 desktop:flex-row desktop:gap-8">
-        <div className="shrink-0">
-          <Image
-            src={getImageSrc({ imageCode: form.imageCode, isShiny: false })}
-            alt={`${typeText} 타입 포켓몬 ${form.name}의 이미지`}
-            width="10rem"
-            height="10rem"
-            imageSize={{ width: 160, height: 160 }}
-            loading={isFirst ? 'eager' : 'lazy'}
-            className="h-full w-full object-contain"
-          />
-        </div>
+        <GoPokemonImage
+          src={getImageSrc({ imageCode: form.imageCode, isShiny: false })}
+          alt={`${typeText} 타입 포켓몬 ${form.name}의 이미지`}
+          imageSize={{ width: 160, height: 160 }}
+          sizeClassName="h-40 w-40"
+          isHighPriority={isFirst}
+        />
 
         <div className="w-full min-w-0 flex-1">
           <h2
