@@ -361,3 +361,92 @@ fragment ChampionsTournamentDetail on ChampionsTournament {
     ...ChampionsTournamentTeam
   }
 }
+
+fragment GoMove on GoMove {
+  id
+  name
+  type
+  kind
+  power
+  durationMs
+  energy
+}
+
+fragment GoMoveSet on GoMoveSet {
+  fastMoves {
+    ...GoMove
+  }
+  chargedMoves {
+    ...GoMove
+  }
+  legacyMoveIds
+}
+
+fragment GoPokemonListItem on GoPokemonListItem {
+  id
+  number
+  name
+  imageCode
+  types
+  attack
+  defense
+  stamina
+  maxCp
+}
+
+fragment GoRaidRank on GoRaidRank {
+  type
+  rank
+  fastMove {
+    ...GoMove
+  }
+  chargedMove {
+    ...GoMove
+  }
+}
+
+fragment GoPokemonForm on GoPokemonForm {
+  id
+  number
+  name
+  kind
+  imageCode
+  types
+  attack
+  defense
+  stamina
+  maxCpLevel40
+  maxCpLevel50
+  moves {
+    ...GoMoveSet
+  }
+  shadow {
+    ...GoMoveSet
+  }
+  raidRanks {
+    ...GoRaidRank
+  }
+  shadowRaidRanks {
+    ...GoRaidRank
+  }
+}
+
+fragment GoRaidAttacker on GoRaidAttacker {
+  formId
+  number
+  name
+  kind
+  imageCode
+  types
+  isShadow
+  fastMove {
+    ...GoMove
+  }
+  isFastMoveLegacy
+  chargedMove {
+    ...GoMove
+  }
+  isChargedMoveLegacy
+  dps
+  percent
+}
