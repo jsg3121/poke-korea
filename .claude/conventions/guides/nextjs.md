@@ -28,6 +28,14 @@
 
 > **Why 홈만 `max-age=0`인가:** 홈은 오늘의 포켓몬·퀴즈처럼 자주 바뀌는 콘텐츠를 담아, 브라우저가 3시간 묵은 화면을 보여주면 안 된다. CDN 캐시는 유지해 원본 부하는 막는다.
 
+### 오류 응답 (5xx)
+
+5xx 응답은 경로와 관계없이 `private, no-cache, no-store, max-age=0, must-revalidate`로 내보낸다. `src/instrumentation.ts`가 서버 시작 때 등록하는 `modules/errorCacheControl.module.ts`가 헤더 전송 직전에 상태 코드를 보고 바꾼다. 값은 Next.js가 자체 오류 페이지에 쓰는 것과 같다.
+
+> **Why:** `headers()`는 렌더링 전에 경로만 보고 적용되고, Next.js는 이미 있는 `Cache-Control`을 덮어쓰지 않는다. 그래서 API 장애로 렌더링이 실패한 500에도 `s-maxage=86400`이 남아 CDN이 장애 화면을 최대 1일 보관할 수 있었다. CloudFront는 오류 응답도 `s-maxage`와 오류 캐싱 최소 TTL(기본 10초) 중 긴 쪽만큼 캐시한다([AWS 문서](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HTTPStatusCodes.html)).
+
+**적용되지 않는 경우:** 페이지 이동에 쓰는 RSC 응답은 렌더링이 실패해도 상태 코드가 200이라 경로별 캐시 값이 그대로 나간다. 404도 바꾸지 않는다.
+
 ---
 
 ## `next.config.js` 의사결정
