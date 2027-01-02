@@ -11,11 +11,39 @@ import GoRaidMove from './GoRaidMove.component'
 interface GoRaidRankItemProps {
   rank: number
   entry: GoRaidEntry
+  /** 타일을 놓는 배경의 밝기. 포커스와 호버 테두리 색을 맞춘다 */
+  surface?: 'dark' | 'light'
 }
 
-const GoRaidRankItem = ({ rank, entry }: GoRaidRankItemProps) => {
+const SURFACE_CLASS = {
+  dark: {
+    ring: 'ring-primary-4 ring-offset-2 ring-offset-primary-1',
+    outline: 'focus-visible:after:outline-primary-4',
+  },
+  light: {
+    ring: 'ring-primary-1 ring-offset-2 ring-offset-primary-4',
+    outline: 'focus-visible:after:outline-primary-1',
+  },
+} as const
+
+const GoRaidRankItem = ({
+  rank,
+  entry,
+  surface = 'dark',
+}: GoRaidRankItemProps) => {
+  const surfaceClass = SURFACE_CLASS[surface]
+  const survivalStats =
+    entry.survivalSeconds === undefined
+      ? []
+      : [
+          {
+            label: '버티는 시간',
+            value: `${Math.round(entry.survivalSeconds)}초`,
+          },
+        ]
   const stats = [
     { label: 'DPS', value: entry.dps.toFixed(1) },
+    ...survivalStats,
     { label: '1위 대비', value: `${entry.percent.toFixed(1)}%` },
   ]
   const shadowGlowClassName = entry.isShadow
@@ -30,7 +58,7 @@ const GoRaidRankItem = ({ rank, entry }: GoRaidRankItemProps) => {
 
   return (
     <li
-      className="relative flex min-w-0 flex-col rounded-2xl p-3 text-black ring-primary-4 ring-offset-2 ring-offset-primary-1 transition-shadow desktop:p-4 desktop:hover:ring-2"
+      className={`relative flex min-w-0 flex-col rounded-2xl p-3 text-black ${surfaceClass.ring} transition-shadow desktop:p-4 desktop:hover:ring-2`}
       style={backgroundStyle}
     >
       <div className="mb-3 flex gap-3">
@@ -47,7 +75,7 @@ const GoRaidRankItem = ({ rank, entry }: GoRaidRankItemProps) => {
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
             <IntentLink
               href={entry.href}
-              className="min-w-0 break-words break-keep text-base font-bold leading-tight text-black after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary-4"
+              className={`min-w-0 break-words break-keep text-base font-bold leading-tight text-black after:absolute after:inset-0 after:rounded-2xl hover:underline focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 ${surfaceClass.outline}`}
             >
               {entry.name}
             </IntentLink>

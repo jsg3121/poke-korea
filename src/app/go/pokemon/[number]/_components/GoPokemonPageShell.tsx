@@ -2,6 +2,7 @@ import { Fragment } from 'react'
 
 import { getGoWebPageJsonLd } from '~/constants/goJsonLd'
 import { GO_PATH } from '~/modules/goPath.module'
+import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
 import { GoFormItem } from '~/containers/go/pokemon/utils/goFormItems.util'
 import GoPokemon from '~/views/go/GoPokemon.view'
 
@@ -10,12 +11,14 @@ import { getGoPokemonSeoText } from '../_metadata/goPokemonMetadata'
 interface GoPokemonPageShellProps {
   items: ReadonlyArray<GoFormItem>
   activeItem: GoFormItem
+  raidCounters: ReadonlyArray<GoRaidEntry>
   sourceUpdatedAt: string
 }
 
 const GoPokemonPageShell = ({
   items,
   activeItem,
+  raidCounters,
   sourceUpdatedAt,
 }: GoPokemonPageShellProps) => {
   const [firstItem] = items
@@ -37,6 +40,7 @@ const GoPokemonPageShell = ({
       <GoPokemon
         items={items}
         activeItem={activeItem}
+        raidCounters={raidCounters}
         sourceUpdatedAt={sourceUpdatedAt}
       />
       <script
