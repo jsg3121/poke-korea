@@ -76,7 +76,11 @@ const GoPokemonForm = ({ item, raidCounters }: GoPokemonFormProps) => {
       </GoInfoCard>
 
       {raidCounters.length > 0 && (
-        <GoRaidCounters name={name} counters={raidCounters} />
+        <GoRaidCounters
+          name={name}
+          counters={raidCounters}
+          isShadow={isShadow}
+        />
       )}
     </div>
   )
