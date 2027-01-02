@@ -5,11 +5,11 @@ import { useSearchParams } from 'next/navigation'
 
 import RegionIcon from '~/assets/icons/region.svg'
 import ShinyIcon from '~/assets/icons/sparkle.svg'
-import { getFormLinkClass } from '~/utils/formLink.util'
 import { DetailContext } from '~/context/Detail.context'
 import Ball from '~/components/ball/Ball.component'
 import ShinyRate from '~/components/detail.summary/summary.shinyRate/ShinyRate.component'
 import ShinyTooltip from '~/components/detail.summary/summary.shinyTooltip/ShinyTooltip.component'
+import { getFormLinkClass } from '~/components/link/formLink.util'
 import IntentLink from '~/components/link/IntentLink.component'
 
 import DetailWebpFormIcon from './DetailWebpFormIcon.component'

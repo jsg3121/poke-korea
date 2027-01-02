@@ -1,4 +1,4 @@
-import { getFormLinkClass } from '~/utils/formLink.util'
+import { getFormLinkClass } from '~/components/link/formLink.util'
 import IntentLink from '~/components/link/IntentLink.component'
 
 import { GoFormItem } from './utils/goFormItems.util'
