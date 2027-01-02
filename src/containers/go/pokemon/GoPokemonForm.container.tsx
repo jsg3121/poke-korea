@@ -1,25 +1,31 @@
+import GoCatchCpCard from '~/components/go/pokemon/GoCatchCpCard.component'
 import GoInfoCard from '~/components/go/pokemon/GoInfoCard.component'
 import GoMoveTable from '~/components/go/pokemon/GoMoveTable.component'
 import GoRaidRankList from '~/components/go/pokemon/GoRaidRankList.component'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
 import StatBar from '~/components/statBar/StatBar.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
 
 import GoPokemonShadow from './GoPokemonShadow.container'
+import GoRaidCounters from './GoRaidCounters.container'
+import { toGoCatchCpInfo } from './utils/goCatchCp.util'
 import { GoFormItem } from './utils/goFormItems.util'
 import { getGoMoveRows } from './utils/goMoves.util'
 import { toGoRaidRanks } from './utils/goRaidRanks.util'
 
 interface GoPokemonFormProps {
   item: GoFormItem
+  raidCounters: ReadonlyArray<GoRaidEntry>
 }
 
-const GoPokemonForm = ({ item }: GoPokemonFormProps) => {
+const GoPokemonForm = ({ item, raidCounters }: GoPokemonFormProps) => {
   const { name, form, moves, raidRanks, isShadow } = item
   const stats = [
     { label: '공격', value: form.attack },
     { label: '방어', value: form.defense },
     { label: '체력', value: form.stamina },
   ]
+  const catchCp = toGoCatchCpInfo(form, isShadow)
 
   return (
     <div className="flex w-full flex-col gap-5 px-4 desktop:mx-auto desktop:max-w-7xl desktop:gap-8">
@@ -27,6 +33,10 @@ const GoPokemonForm = ({ item }: GoPokemonFormProps) => {
         <StatBar stats={stats} showTotal={false} animated={false} />
         {isShadow && <GoPokemonShadow form={form} />}
       </GoInfoCard>
+
+      {catchCp !== null && (
+        <GoCatchCpCard catchCp={catchCp} isShadow={isShadow} />
+      )}
 
       <div
         role="group"
@@ -64,6 +74,14 @@ const GoPokemonForm = ({ item }: GoPokemonFormProps) => {
           rankLimit={GO_RAID_RANK_LIMIT}
         />
       </GoInfoCard>
+
+      {raidCounters.length > 0 && (
+        <GoRaidCounters
+          name={name}
+          counters={raidCounters}
+          isShadow={isShadow}
+        />
+      )}
     </div>
   )
 }

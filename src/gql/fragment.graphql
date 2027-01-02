@@ -417,6 +417,9 @@ fragment GoPokemonForm on GoPokemonForm {
   stamina
   maxCpLevel40
   maxCpLevel50
+  catchCp {
+    ...GoCatchCp
+  }
   moves {
     ...GoMoveSet
   }
@@ -429,6 +432,37 @@ fragment GoPokemonForm on GoPokemonForm {
   shadowRaidRanks {
     ...GoRaidRank
   }
+}
+
+fragment GoCatchCp on GoCatchCp {
+  name
+  raid
+  raidBoosted
+  egg
+  research
+  boostedWeathers
+}
+
+fragment GoRaidCounter on GoRaidCounter {
+  formId
+  number
+  name
+  kind
+  imageCode
+  types
+  isShadow
+  fastMove {
+    ...GoMove
+  }
+  isFastMoveLegacy
+  chargedMove {
+    ...GoMove
+  }
+  isChargedMoveLegacy
+  dps
+  percent
+  sameFormCount
+  survivalSeconds
 }
 
 fragment GoRaidAttacker on GoRaidAttacker {

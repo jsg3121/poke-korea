@@ -1,4 +1,4 @@
-import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
 
 /** 요약 문장과 메타데이터에 이름을 적는 상위 순위 수 */
 export const GO_RAID_TOP_COUNT = 3

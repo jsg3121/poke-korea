@@ -25,7 +25,8 @@
     "allowedTools": [
       "Bash(npm run lint)",
       "Bash(npx prettier *)",
-      "Bash(npx tsc --noEmit)"
+      "Bash(npx tsc --noEmit)",
+      "Bash(git mv *)"
     ]
   },
   "records": {

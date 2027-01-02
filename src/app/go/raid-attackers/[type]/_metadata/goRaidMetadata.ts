@@ -5,7 +5,7 @@ import { createMetadata } from '~/constants/seoMetaData'
 import { PokemonType } from '~/graphql/typeGenerated'
 import { buildGoRaidPath, GO_PATH } from '~/modules/goPath.module'
 import { getTypeLabel } from '~/modules/typeParams.module'
-import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
 import {
   getGoRaidTopNames,
   GO_RAID_TOP_COUNT,

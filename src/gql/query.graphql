@@ -1013,6 +1013,14 @@ query GetGoRaidAttackers($type: PokemonType!, $limit: Int) {
   }
 }
 
+query GetGoRaidCounters($formId: String!, $limit: Int) {
+  getGoRaidCounters(formId: $formId, limit: $limit) {
+    counters {
+      ...GoRaidCounter
+    }
+  }
+}
+
 query GetGoPokemonNumbers {
   getGoPokemonNumbers {
     numbers

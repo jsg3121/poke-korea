@@ -10,12 +10,13 @@ export const isHiddenPower = (moveId: string): boolean =>
 /**
  * 레이드 추천 기술 이름을 만든다. 잠재파워는 필요한 타입을 함께 적는다.
  *
- * @param rankingType - 순위의 공격 타입. 노말 순위는 잠재파워 타입을 가리지 않아 이름만 적는다
+ * @param rankingType - 순위의 공격 타입. 노말 순위는 잠재파워 타입을 가리지 않아 이름만 적는다. 순위 타입이 없으면 잠재파워 타입을 언제나 적는다
  */
 export const getGoMoveName = (
   move: GoMoveFragment,
-  rankingType: PokemonType,
+  rankingType?: PokemonType,
 ): string =>
-  isHiddenPower(move.id) && hasWeakTarget(rankingType)
+  isHiddenPower(move.id) &&
+  (rankingType === undefined || hasWeakTarget(rankingType))
     ? `${move.name}(${getTypeLabel(move.type)})`
     : move.name
