@@ -21,7 +21,7 @@ const PAGINATED_QUERY_FIELDS: Record<string, FieldPolicy['keyArgs']> = {
   getPokemonByAbility: [['input', ['filter']]],
   getPokemonsBySkillV2: [['input', ['filter']]],
   getChampionsPokemonList: [['input', ['format', 'sort', 'filter']]],
-  getGoPokemonList: [['input', ['search']]],
+  getGoPokemonList: [['input', ['search', 'types']]],
 }
 
 const createInMemoryCache = () =>

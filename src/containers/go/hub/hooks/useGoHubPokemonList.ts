@@ -8,6 +8,7 @@ import {
 import {
   GetGoPokemonListQuery,
   GetGoPokemonListQueryVariables,
+  PokemonType,
 } from '~/graphql/typeGenerated'
 
 import { GoHubPokemonEdges } from '../goHub.types'
@@ -19,6 +20,7 @@ interface UseGoHubPokemonListParams {
   startPage: number
   initialData: GetGoPokemonListQuery
   search: string
+  types: Array<PokemonType>
 }
 
 interface LoadState {
@@ -29,11 +31,13 @@ interface LoadState {
 const buildVariables = (
   page: number,
   search: string,
+  sortedTypes: Array<PokemonType>,
 ): GetGoPokemonListQueryVariables => ({
   input: {
     page,
     size: GO_HUB_PAGE_SIZE,
     ...(search !== '' && { search }),
+    ...(sortedTypes.length > 0 && { types: sortedTypes }),
   },
 })
 
@@ -51,7 +55,7 @@ const seedInitialPage = (
 ) => {
   const options = {
     query: GetGoPokemonListDocument,
-    variables: buildVariables(startPage, ''),
+    variables: buildVariables(startPage, '', []),
   }
   const cachedEdges = client.cache.readQuery<
     GetGoPokemonListQuery,
@@ -77,28 +81,31 @@ const seedInitialPage = (
 /**
  * GO 허브의 포켓몬 목록과 이어 불러오기.
  *
- * @param startPage - 처음 연 쪽. 검색 결과는 항상 1쪽부터 시작한다
+ * @param startPage - 처음 연 쪽. 검색·타입 필터 결과는 항상 1쪽부터 시작한다
  * @param initialData - 서버가 받은 startPage의 응답
- * @param search - 검색어. 빈 문자열이면 전체 목록
+ * @param search - 검색어. 빈 문자열이면 이름으로 거르지 않는다
+ * @param types - 모두 가져야 하는 타입. 고른 순서가 달라도 같은 캐시를 쓴다
  */
 export const useGoHubPokemonList = ({
   startPage,
   initialData,
   search,
+  types,
 }: UseGoHubPokemonListParams) => {
   const client = useApolloClient()
   useState(() => seedInitialPage(client, startPage, initialData))
   const [loadState, setLoadState] = useState<LoadState | null>(null)
 
-  const firstPage = search === '' ? startPage : 1
+  const sortedTypes = [...types].sort()
+  const firstPage = search === '' && types.length === 0 ? startPage : 1
   const { data, loading, error, fetchMore, refetch } = useGetGoPokemonListQuery(
-    { variables: buildVariables(firstPage, search) },
+    { variables: buildVariables(firstPage, search, sortedTypes) },
   )
 
   const list = data?.getGoPokemonList
   const edges = list?.edges ?? EMPTY_EDGES
   const nextPage = firstPage + Math.ceil(edges.length / GO_HUB_PAGE_SIZE)
-  const loadKey = `${nextPage}/${search}`
+  const loadKey = `${nextPage}/${sortedTypes.join(',')}/${search}`
   const loadStatus = loadState?.key === loadKey ? loadState.status : null
 
   const loadMore = async () => {
@@ -106,9 +113,13 @@ export const useGoHubPokemonList = ({
 
     setLoadState({ key: loadKey, status: 'loading' })
     try {
-      await fetchMore({ variables: buildVariables(nextPage, search) })
+      await fetchMore({
+        variables: buildVariables(nextPage, search, sortedTypes),
+      })
     } catch {
-      setLoadState({ key: loadKey, status: 'error' })
+      setLoadState((current) =>
+        current?.key === loadKey ? { key: loadKey, status: 'error' } : current,
+      )
     }
   }
 
