@@ -9,11 +9,11 @@ import { DetailContext } from '~/context/Detail.context'
 import Ball from '~/components/ball/Ball.component'
 import ShinyRate from '~/components/detail.summary/summary.shinyRate/ShinyRate.component'
 import ShinyTooltip from '~/components/detail.summary/summary.shinyTooltip/ShinyTooltip.component'
+import { getFormLinkClass } from '~/components/link/formLink.util'
 import IntentLink from '~/components/link/IntentLink.component'
 
 import DetailWebpFormIcon from './DetailWebpFormIcon.component'
 import { getFormBasePath } from './modules/activeForm.module'
-import { getFormLinkClass } from './utils/detailFormLink.util'
 
 const DetailFormRow = () => {
   const { pokemonBaseInfo, activeType, activeIndex } = useContext(DetailContext)

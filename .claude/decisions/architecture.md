@@ -35,8 +35,8 @@ poke-korea에서 **지금 유효한 구조 결정**만 담는다. 이 문서가 
 ## 3. 데이터 페칭과 캐시
 
 - 데이터는 Apollo Client(GraphQL)로만 가져온다.
-- **서버 쿼리 결과를 클라이언트 캐시로 하이드레이트한다.** 각 `page.tsx`가 `extractApolloState`로 캐시를 추출해 그 페이지의 `<Providers initialApolloState>`에 넘기고, 클라이언트는 생성 시점에 `cache.restore()`한다. `useQuery`(cache-first)는 초기 요청을 보내지 않고, 네트워크 요청은 무한 스크롤의 `fetchMore`에서만 생긴다.
-- **페이지네이션 병합은 typePolicies가 맡는다.** `keyArgs`·`merge`는 `PAGINATED_QUERY_FIELDS`(`modules/apolloClient.module.ts`)에서 생성한다. 훅·Context에서 `updateQuery`로 직접 병합하지 않는다.
+- **서버 쿼리 결과를 클라이언트 캐시로 하이드레이트한다.** 각 `page.tsx`가 `extractApolloState`로 캐시를 추출해 그 페이지의 `<Providers initialApolloState>`에 넘기고, 클라이언트는 생성 시점에 `cache.restore()`한다. `useQuery`(cache-first)는 초기 요청을 보내지 않고, 네트워크 요청은 무한 스크롤의 `fetchMore`에서만 생긴다. GO 허브는 예외로, 첫 쪽 결과를 props로 넘겨 클라이언트에서 `writeQuery`로 캐시에 넣는다.
+- **페이지네이션 병합은 typePolicies가 맡는다.** `keyArgs`·`merge`는 `PAGINATED_QUERY_FIELDS`(`modules/apolloClient.module.ts`)에서 생성한다. 훅·Context에서 `updateQuery`로 직접 병합하지 않는다. 주소로 바로 열어야 하는 목록은 커서 대신 페이지 번호로 받되, 응답은 `edges` 형태를 유지해 같은 병합 규칙을 쓴다.
 - 캐시 정책(ISR·Cache-Control)은 [`nextjs.md`](../conventions/guides/nextjs.md)가 원본이다.
 
 결정 기록: [ADR-0014](records/ADR-0014-apollo-ssr-cache-hydration.md)

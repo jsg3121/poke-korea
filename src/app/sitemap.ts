@@ -5,6 +5,7 @@ import {
   GetAllSkillIdsDocument,
   GetChampionsPokemonListDocument,
   GetChampionsTournamentsDocument,
+  GetGoPokemonNumbersDocument,
   GetPokemonGigantamaxListDocument,
   GetPokemonListDocument,
 } from '~/graphql/gqlGenerated'
@@ -13,19 +14,43 @@ import {
   ChampionsFormat,
   ChampionsPokemonEdge,
   ChampionsTournamentSummaryFragment,
+  GetGoPokemonNumbersQuery,
   PokemonGigantamax,
   PokemonList,
   PokemonType,
 } from '~/graphql/typeGenerated'
 import { initializeApollo } from '~/modules/apolloClient.module'
+import {
+  buildGoPokemonPath,
+  buildGoRaidPath,
+  GO_PATH,
+} from '~/modules/goPath.module'
 import { TYPE_SLUGS } from '~/modules/typeParams.module'
 
 export const revalidate = 21600
 
 const BUILD_TIME = new Date(process.env.BUILD_TIME ?? new Date().toISOString())
 
+const fetchGoPokemonNumbers = async (
+  apolloClient: ReturnType<typeof initializeApollo>,
+) => {
+  try {
+    const { data } = await apolloClient.query<GetGoPokemonNumbersQuery>({
+      query: GetGoPokemonNumbersDocument,
+    })
+    return data.getGoPokemonNumbers
+  } catch (error) {
+    console.error('Error fetching GO pokemon numbers for sitemap:', error)
+    return null
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const apolloClient = initializeApollo()
+  const goPokemonNumbers = await fetchGoPokemonNumbers(apolloClient)
+  const goLastModified = goPokemonNumbers
+    ? new Date(goPokemonNumbers.sourceUpdatedAt)
+    : undefined
 
   const staticPages: MetadataRoute.Sitemap = [
     {
@@ -142,6 +167,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'daily',
       priority: 0.8,
     },
+    {
+      url: `https://poke-korea.com${GO_PATH}`,
+      lastModified: goLastModified,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    ...Object.values(PokemonType).map((type) => ({
+      url: `https://poke-korea.com${buildGoRaidPath(type)}`,
+      lastModified: goLastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
+    ...(goPokemonNumbers?.numbers ?? []).map((number) => ({
+      url: `https://poke-korea.com${buildGoPokemonPath(number)}`,
+      lastModified: goLastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
     {
       url: 'https://poke-korea.com/privacy',
       lastModified: BUILD_TIME,
