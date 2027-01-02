@@ -1,6 +1,7 @@
 import { getBackgroundColor } from '~/modules/pokemonCard.module'
 import GoFormBadge from '~/components/go/shared/GoFormBadge.component'
 import GoPokemonImage from '~/components/go/shared/GoPokemonImage.component'
+import { GO_SHADOW_GLOW_CLASS } from '~/components/go/shared/goShadowGlow.constants'
 import IntentLink from '~/components/link/IntentLink.component'
 import Tag from '~/components/tag/Tag.component'
 
@@ -17,6 +18,9 @@ const GoRaidRankItem = ({ rank, entry }: GoRaidRankItemProps) => {
     { label: 'DPS', value: entry.dps.toFixed(1) },
     { label: '1위 대비', value: `${entry.percent.toFixed(1)}%` },
   ]
+  const shadowGlowClassName = entry.isShadow
+    ? ` ${GO_SHADOW_GLOW_CLASS.small}`
+    : ''
   const [firstColor, secondColor] = getBackgroundColor(entry.types)
   const backgroundStyle = secondColor
     ? {
@@ -36,7 +40,7 @@ const GoRaidRankItem = ({ rank, entry }: GoRaidRankItemProps) => {
             src={entry.imageSrc}
             alt={`${entry.name}의 이미지`}
             imageSize={{ width: 80, height: 80 }}
-            sizeClassName="h-16 w-16 desktop:h-20 desktop:w-20"
+            sizeClassName={`h-16 w-16 desktop:h-20 desktop:w-20${shadowGlowClassName}`}
           />
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">
