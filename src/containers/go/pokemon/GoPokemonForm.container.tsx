@@ -1,26 +1,20 @@
-import { ReactNode } from 'react'
-
-import { GoPokemonFormFragment } from '~/graphql/typeGenerated'
 import GoInfoCard from '~/components/go/pokemon/GoInfoCard.component'
 import GoMoveTable from '~/components/go/pokemon/GoMoveTable.component'
 import GoRaidRankList from '~/components/go/pokemon/GoRaidRankList.component'
 import StatBar from '~/components/statBar/StatBar.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
 
-import GoPokemonHero from './GoPokemonHero.container'
 import GoPokemonShadow from './GoPokemonShadow.container'
+import { GoFormItem } from './utils/goFormItems.util'
 import { getGoMoveRows } from './utils/goMoves.util'
 import { toGoRaidRanks } from './utils/goRaidRanks.util'
 
 interface GoPokemonFormProps {
-  form: GoPokemonFormFragment
-  isFirst: boolean
-  formNav?: ReactNode
+  item: GoFormItem
 }
 
-const GoPokemonForm = ({ form, isFirst, formNav }: GoPokemonFormProps) => {
-  const nameId = `go-form-name-${form.id}`
-  const titleTag = isFirst ? 'h2' : 'h3'
+const GoPokemonForm = ({ item }: GoPokemonFormProps) => {
+  const { name, form, moves, raidRanks, isShadow } = item
   const stats = [
     { label: '공격', value: form.attack },
     { label: '방어', value: form.defense },
@@ -28,76 +22,49 @@ const GoPokemonForm = ({ form, isFirst, formNav }: GoPokemonFormProps) => {
   ]
 
   return (
-    <section
-      id={`go-form-${form.id}`}
-      aria-labelledby={nameId}
-      className="flex w-full scroll-mt-16 flex-col gap-5 desktop:scroll-mt-32 desktop:gap-8"
-    >
-      <GoPokemonHero form={form} nameId={nameId} isFirst={isFirst} />
-      {formNav}
+    <div className="flex w-full flex-col gap-5 px-4 desktop:mx-auto desktop:max-w-7xl desktop:gap-8">
+      <GoInfoCard titleId="go-stats" title="능력치">
+        <StatBar stats={stats} showTotal={false} animated={false} />
+        {isShadow && <GoPokemonShadow form={form} />}
+      </GoInfoCard>
 
-      <div className="flex w-full flex-col gap-5 px-4 desktop:mx-auto desktop:max-w-7xl desktop:gap-8">
-        <GoInfoCard
-          titleId={`go-stats-${form.id}`}
-          title="능력치"
-          titleTag={titleTag}
-        >
-          <StatBar stats={stats} showTotal={false} animated={false} />
-        </GoInfoCard>
-
-        <div
-          role="group"
-          aria-label="배우는 기술"
-          className="grid w-full grid-cols-1 gap-5 desktop:grid-cols-2 desktop:items-start desktop:gap-8"
-        >
-          <GoInfoCard
-            titleId={`go-fast-moves-${form.id}`}
-            title="노말 어택"
-            titleTag={titleTag}
-          >
-            <GoMoveTable
-              caption={`${form.name} 노말 어택 목록 (레이드·체육관 기준)`}
-              moves={getGoMoveRows(
-                form.moves.fastMoves,
-                form.moves.legacyMoveIds,
-              )}
-            />
-          </GoInfoCard>
-          <GoInfoCard
-            titleId={`go-charged-moves-${form.id}`}
-            title="스페셜 어택"
-            titleTag={titleTag}
-          >
-            <GoMoveTable
-              caption={`${form.name} 스페셜 어택 목록 (레이드·체육관 기준)`}
-              moves={getGoMoveRows(
-                form.moves.chargedMoves,
-                form.moves.legacyMoveIds,
-              )}
-            />
-          </GoInfoCard>
-        </div>
-
-        <GoInfoCard
-          titleId={`go-raid-${form.id}`}
-          title="레이드 티어"
-          titleTag={titleTag}
-        >
-          <GoRaidRankList
-            ranks={toGoRaidRanks(form.raidRanks)}
-            rankLimit={GO_RAID_RANK_LIMIT}
+      <div
+        role="group"
+        aria-label="배우는 기술"
+        className="grid w-full grid-cols-1 gap-5 desktop:grid-cols-2 desktop:items-start desktop:gap-8"
+      >
+        <GoInfoCard titleId="go-fast-moves" title="노말 어택">
+          <GoMoveTable
+            caption={`${name} 노말 어택 목록 (레이드·체육관 기준)`}
+            moves={getGoMoveRows(moves.fastMoves, moves.legacyMoveIds)}
           />
         </GoInfoCard>
-
-        {form.shadow && (
-          <GoPokemonShadow
-            form={form}
-            shadow={form.shadow}
-            titleTag={titleTag}
+        <GoInfoCard titleId="go-charged-moves" title="스페셜 어택">
+          <GoMoveTable
+            caption={`${name} 스페셜 어택 목록 (레이드·체육관 기준)`}
+            moves={getGoMoveRows(moves.chargedMoves, moves.legacyMoveIds)}
           />
-        )}
+          {isShadow && (
+            <ul className="mt-4 flex list-disc flex-col gap-1 pl-5 text-base leading-relaxed text-primary-1">
+              <li>
+                <b>화풀이</b>: 그림자 포켓몬 전용 스페셜 어택이에요.
+              </li>
+              <li>
+                <b>은혜갚기</b>: 그림자 포켓몬을 정화하면 배우는 스페셜
+                어택이에요.
+              </li>
+            </ul>
+          )}
+        </GoInfoCard>
       </div>
-    </section>
+
+      <GoInfoCard titleId="go-raid" title="레이드 티어">
+        <GoRaidRankList
+          ranks={toGoRaidRanks(raidRanks)}
+          rankLimit={GO_RAID_RANK_LIMIT}
+        />
+      </GoInfoCard>
+    </div>
   )
 }
 

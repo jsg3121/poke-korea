@@ -1,26 +1,38 @@
 import { Metadata } from 'next'
 
 import { createMetadata } from '~/constants/seoMetaData'
-import { GoPokemonFormFragment } from '~/graphql/typeGenerated'
+import { GoFormItem } from '~/containers/go/pokemon/utils/goFormItems.util'
 import { getGoMoveRows } from '~/containers/go/pokemon/utils/goMoves.util'
-import { buildGoPokemonPath } from '~/containers/go/shared/goPath.module'
 
 interface GoPokemonSeoText {
   title: string
   description: string
 }
 
+const getOtherFormContents = (
+  items: ReadonlyArray<GoFormItem>,
+): Array<string> => {
+  const otherFormCount = items.filter(({ isShadow }) => !isShadow).length - 1
+  return [
+    ...(otherFormCount > 0 ? [`다른 폼 ${otherFormCount}개`] : []),
+    ...(items.some(({ isShadow }) => isShadow) ? ['그림자 정보'] : []),
+  ]
+}
+
 /**
  * 제목과 설명을 만든다. 메타데이터와 JSON-LD가 함께 쓴다.
  *
- * @param forms - 한 도감번호의 폼 목록. 비어 있지 않고 기본 폼이 첫 번째다
+ * @param items - 한 도감번호의 전환 항목 목록. 비어 있지 않고 기본 폼이 첫 번째다
+ * @param activeItem - `items` 중 지금 보는 항목
  */
 export const getGoPokemonSeoText = (
-  forms: ReadonlyArray<GoPokemonFormFragment>,
+  items: ReadonlyArray<GoFormItem>,
+  activeItem: GoFormItem,
 ): GoPokemonSeoText => {
-  const [{ name, attack, defense, stamina, moves, ...baseForm }] = forms
-  const level50 = baseForm.maxCpLevel50.toLocaleString('ko-KR')
-  const level40 = baseForm.maxCpLevel40.toLocaleString('ko-KR')
+  const { name, form, moves } = activeItem
+  const { attack, defense, stamina } = form
+  const level50 = form.maxCpLevel50.toLocaleString('ko-KR')
+  const level40 = form.maxCpLevel40.toLocaleString('ko-KR')
   const { fastMoves, chargedMoves, legacyMoveIds } = moves
   const fastCount = getGoMoveRows(fastMoves, legacyMoveIds).length
   const chargedCount = getGoMoveRows(chargedMoves, legacyMoveIds).length
@@ -28,8 +40,7 @@ export const getGoPokemonSeoText = (
   const contents = [
     `노말 어택 ${fastCount}개와 스페셜 어택 ${chargedCount}개 기술`,
     '레이드 티어',
-    ...(forms.length > 1 ? [`다른 폼 ${forms.length - 1}개`] : []),
-    ...(forms.some((form) => form.shadow) ? ['그림자 정보'] : []),
+    ...(activeItem.slug === items[0].slug ? getOtherFormContents(items) : []),
   ].join(', ')
 
   return {
@@ -39,14 +50,15 @@ export const getGoPokemonSeoText = (
 }
 
 export const generateGoPokemonMetadata = (
-  forms: ReadonlyArray<GoPokemonFormFragment>,
+  items: ReadonlyArray<GoFormItem>,
+  activeItem: GoFormItem,
 ): Metadata => {
-  const { title, description } = getGoPokemonSeoText(forms)
+  const { title, description } = getGoPokemonSeoText(items, activeItem)
 
   return createMetadata(
     title,
     description,
-    buildGoPokemonPath(forms[0].number),
+    activeItem.canonicalPath,
     `${title} - 포케 코리아`,
   )
 }
