@@ -1,127 +1,102 @@
+import { ReactNode } from 'react'
+
 import { GoPokemonFormFragment } from '~/graphql/typeGenerated'
-import { getImageSrc } from '~/modules/image.module'
-import { getTypeLabel } from '~/modules/typeParams.module'
+import GoInfoCard from '~/components/go/pokemon/GoInfoCard.component'
 import GoMoveTable from '~/components/go/pokemon/GoMoveTable.component'
 import GoRaidRankList from '~/components/go/pokemon/GoRaidRankList.component'
-import GoPokemonImage from '~/components/go/shared/GoPokemonImage.component'
 import StatBar from '~/components/statBar/StatBar.component'
-import Tag from '~/components/tag/Tag.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
 
+import GoPokemonHero from './GoPokemonHero.container'
 import GoPokemonShadow from './GoPokemonShadow.container'
 import { getGoMoveRows } from './utils/goMoves.util'
 import { toGoRaidRanks } from './utils/goRaidRanks.util'
 
-const SUB_HEADING_CLASS =
-  'mb-3 text-lg font-bold leading-tight text-primary-1 desktop:text-xl'
-
 interface GoPokemonFormProps {
   form: GoPokemonFormFragment
   isFirst: boolean
+  formNav?: ReactNode
 }
 
-const GoPokemonForm = ({ form, isFirst }: GoPokemonFormProps) => {
-  const headingId = `go-form-${form.id}`
-  const typeText = form.types.map(getTypeLabel).join('/')
+const GoPokemonForm = ({ form, isFirst, formNav }: GoPokemonFormProps) => {
+  const nameId = `go-form-name-${form.id}`
+  const titleTag = isFirst ? 'h2' : 'h3'
   const stats = [
     { label: '공격', value: form.attack },
     { label: '방어', value: form.defense },
     { label: '체력', value: form.stamina },
   ]
-  const maxCps = [
-    { level: 50, value: form.maxCpLevel50 },
-    { level: 40, value: form.maxCpLevel40 },
-  ]
 
   return (
     <section
-      aria-labelledby={headingId}
-      className="flex w-full flex-col gap-6 rounded-2xl bg-primary-4 p-4 desktop:gap-8 desktop:p-6"
+      id={`go-form-${form.id}`}
+      aria-labelledby={nameId}
+      className="flex w-full scroll-mt-16 flex-col gap-5 desktop:scroll-mt-32 desktop:gap-8"
     >
-      <div className="flex flex-col items-center gap-4 desktop:flex-row desktop:gap-8">
-        <GoPokemonImage
-          src={getImageSrc({ imageCode: form.imageCode, isShiny: false })}
-          alt={`${typeText} 타입 포켓몬 ${form.name}의 이미지`}
-          imageSize={{ width: 160, height: 160 }}
-          sizeClassName="h-40 w-40"
-          isHighPriority={isFirst}
-        />
+      <GoPokemonHero form={form} nameId={nameId} isFirst={isFirst} />
+      {formNav}
 
-        <div className="w-full min-w-0 flex-1">
-          <h2
-            id={headingId}
-            className="text-center text-xl font-bold leading-tight text-primary-1 desktop:text-left desktop:text-3xl"
-          >
-            {form.name}
-          </h2>
-          <ul
-            aria-label="타입"
-            className="mt-2 flex justify-center gap-1 desktop:justify-start"
-          >
-            {form.types.map((type) => (
-              <li key={type}>
-                <Tag type={type} />
-              </li>
-            ))}
-          </ul>
+      <div className="flex w-full flex-col gap-5 px-4 desktop:mx-auto desktop:max-w-7xl desktop:gap-8">
+        <GoInfoCard
+          titleId={`go-stats-${form.id}`}
+          title="능력치"
+          titleTag={titleTag}
+        >
+          <StatBar stats={stats} showTotal={false} animated={false} />
+        </GoInfoCard>
 
-          <dl className="mt-4 grid grid-cols-2 gap-2">
-            {maxCps.map(({ level, value }) => (
-              <div
-                key={level}
-                className="rounded-xl bg-primary-1 px-3 py-2 text-center text-primary-4"
-              >
-                <dt className="text-xs desktop:text-sm">
-                  최대 CP (레벨 {level})
-                </dt>
-                <dd className="m-0 text-xl font-bold desktop:text-2xl">
-                  {value.toLocaleString('ko-KR')}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-1 text-center text-xs text-primary-1 desktop:text-left">
-            개체값 15/15/15 기준이에요.
-          </p>
-        </div>
-      </div>
-
-      <div>
-        <h3 className={SUB_HEADING_CLASS}>능력치</h3>
-        <StatBar stats={stats} showTotal={false} animated={false} />
-      </div>
-
-      <div>
-        <h3 className={SUB_HEADING_CLASS}>배우는 기술</h3>
-        <div className="grid grid-cols-1 items-start gap-4 desktop:grid-cols-2">
-          <GoMoveTable
+        <div
+          role="group"
+          aria-label="배우는 기술"
+          className="grid w-full grid-cols-1 gap-5 desktop:grid-cols-2 desktop:items-start desktop:gap-8"
+        >
+          <GoInfoCard
+            titleId={`go-fast-moves-${form.id}`}
             title="노말 어택"
-            caption={`${form.name} 노말 어택 목록 (레이드·체육관 기준)`}
-            moves={getGoMoveRows(
-              form.moves.fastMoves,
-              form.moves.legacyMoveIds,
-            )}
-          />
-          <GoMoveTable
+            titleTag={titleTag}
+          >
+            <GoMoveTable
+              caption={`${form.name} 노말 어택 목록 (레이드·체육관 기준)`}
+              moves={getGoMoveRows(
+                form.moves.fastMoves,
+                form.moves.legacyMoveIds,
+              )}
+            />
+          </GoInfoCard>
+          <GoInfoCard
+            titleId={`go-charged-moves-${form.id}`}
             title="스페셜 어택"
-            caption={`${form.name} 스페셜 어택 목록 (레이드·체육관 기준)`}
-            moves={getGoMoveRows(
-              form.moves.chargedMoves,
-              form.moves.legacyMoveIds,
-            )}
-          />
+            titleTag={titleTag}
+          >
+            <GoMoveTable
+              caption={`${form.name} 스페셜 어택 목록 (레이드·체육관 기준)`}
+              moves={getGoMoveRows(
+                form.moves.chargedMoves,
+                form.moves.legacyMoveIds,
+              )}
+            />
+          </GoInfoCard>
         </div>
-      </div>
 
-      <div>
-        <h3 className={SUB_HEADING_CLASS}>레이드 티어</h3>
-        <GoRaidRankList
-          ranks={toGoRaidRanks(form.raidRanks)}
-          rankLimit={GO_RAID_RANK_LIMIT}
-        />
-      </div>
+        <GoInfoCard
+          titleId={`go-raid-${form.id}`}
+          title="레이드 티어"
+          titleTag={titleTag}
+        >
+          <GoRaidRankList
+            ranks={toGoRaidRanks(form.raidRanks)}
+            rankLimit={GO_RAID_RANK_LIMIT}
+          />
+        </GoInfoCard>
 
-      {form.shadow && <GoPokemonShadow form={form} shadow={form.shadow} />}
+        {form.shadow && (
+          <GoPokemonShadow
+            form={form}
+            shadow={form.shadow}
+            titleTag={titleTag}
+          />
+        )}
+      </div>
     </section>
   )
 }
