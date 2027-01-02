@@ -3,6 +3,7 @@ import {
   getNameHeaderClass,
 } from '~/modules/pokemonCard.module'
 import GoFormBadge from '~/components/go/shared/GoFormBadge.component'
+import { GO_SHADOW_GLOW_CLASS } from '~/components/go/shared/goShadowGlow.constants'
 import PokemonCardShell from '~/components/pokemonCard/PokemonCardShell.component'
 
 import { GoRaidEntry } from './goRaidEntry.types'
@@ -33,6 +34,9 @@ const GoRaidTopCard = ({ rank, entry }: GoRaidTopCardProps) => {
         imageSrc={entry.imageSrc}
         imageAlt={`${entry.name}의 이미지`}
         imageSize={{ width: 160, height: 160 }}
+        imageShadowClassName={
+          entry.isShadow ? GO_SHADOW_GLOW_CLASS.small : undefined
+        }
         isHighPriority
         ariaLabel={`${rank}위 ${shadowText}${entry.name}, DPS ${dpsText}, 1위 대비 ${percentText}${sameFormText}`}
         ballBadge={

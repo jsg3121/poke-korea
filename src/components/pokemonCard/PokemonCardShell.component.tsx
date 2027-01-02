@@ -23,6 +23,7 @@ interface PokemonCardShellProps {
   imageSrc: string
   imageAlt: string
   imageSize: { width: number; height: number }
+  imageShadowClassName?: string
   types: PokemonType[]
   children: ReactNode
   isHighPriority?: boolean
@@ -30,6 +31,7 @@ interface PokemonCardShellProps {
 }
 
 const WHITE_OUTLINE = '#ffffff'
+const DEFAULT_IMAGE_SHADOW = 'drop-shadow-[2px_3px_2px_#333333]'
 
 const PokemonCardShell = ({
   href,
@@ -40,6 +42,7 @@ const PokemonCardShell = ({
   imageSrc,
   imageAlt,
   imageSize,
+  imageShadowClassName = DEFAULT_IMAGE_SHADOW,
   types,
   children,
   isHighPriority = false,
@@ -75,7 +78,9 @@ const PokemonCardShell = ({
 
         {isHighPriority ? (
           <div className="flex-1 min-h-0 w-full flex items-center justify-center my-1 relative">
-            <div className="h-full max-h-28 desktop:max-h-40 aspect-square drop-shadow-[2px_3px_2px_#333333]">
+            <div
+              className={`h-full max-h-28 desktop:max-h-40 aspect-square ${imageShadowClassName}`}
+            >
               <Image
                 height="100%"
                 width="100%"
@@ -94,7 +99,9 @@ const PokemonCardShell = ({
             className="flex-1 min-h-0 w-full flex items-center justify-center my-1 relative"
           >
             {isVisible ? (
-              <div className="h-full max-h-28 desktop:max-h-40 aspect-square drop-shadow-[2px_3px_2px_#333333]">
+              <div
+                className={`h-full max-h-28 desktop:max-h-40 aspect-square ${imageShadowClassName}`}
+              >
                 <Image
                   height="100%"
                   width="100%"

@@ -3,6 +3,7 @@ import { getImageSrc } from '~/modules/image.module'
 import { pokemonNumberFormat } from '~/modules/pokemonCard.module'
 import { getTypeLabel } from '~/modules/typeParams.module'
 import GoPokemonImage from '~/components/go/shared/GoPokemonImage.component'
+import { GO_SHADOW_GLOW_CLASS } from '~/components/go/shared/goShadowGlow.constants'
 import Tag from '~/components/tag/Tag.component'
 
 import { GoFormItem } from './utils/goFormItems.util'
@@ -12,7 +13,10 @@ interface GoPokemonHeroProps {
 }
 
 const GoPokemonHero = ({ item }: GoPokemonHeroProps) => {
-  const { form, name } = item
+  const { form, name, isShadow } = item
+  const imageShadowClassName = isShadow
+    ? GO_SHADOW_GLOW_CLASS.large
+    : '[filter:drop-shadow(0px_5px_5px_#000000)]'
   const typeText = form.types.map(getTypeLabel).join('/')
   const maxCps = [
     { level: 50, value: form.maxCpLevel50 },
@@ -39,7 +43,7 @@ const GoPokemonHero = ({ item }: GoPokemonHeroProps) => {
           src={getImageSrc({ imageCode: form.imageCode, isShiny: false })}
           alt={`${typeText} 타입 포켓몬 ${form.name}의 이미지`}
           imageSize={{ width: 288, height: 288 }}
-          sizeClassName="h-48 w-48 [filter:drop-shadow(0px_5px_5px_#000000)] desktop:h-72 desktop:w-72"
+          sizeClassName={`h-48 w-48 ${imageShadowClassName} desktop:h-72 desktop:w-72`}
           isHighPriority
         />
 
