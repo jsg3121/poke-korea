@@ -1,8 +1,8 @@
 import { Fragment } from 'react'
 
 import { getGoWebPageJsonLd } from '~/constants/goJsonLd'
+import { GO_PATH } from '~/modules/goPath.module'
 import { GoFormItem } from '~/containers/go/pokemon/utils/goFormItems.util'
-import { GO_PATH } from '~/containers/go/shared/goPath.module'
 import GoPokemon from '~/views/go/GoPokemon.view'
 
 import { getGoPokemonSeoText } from '../_metadata/goPokemonMetadata'

@@ -1,3 +1,4 @@
+import { GO_PATH } from '~/modules/goPath.module'
 import LinkButton from '~/components/button/LinkButton.component'
 import GoPokemonGuide from '~/components/go/pokemon/GoPokemonGuide.component'
 import GoDataNotice from '~/components/go/shared/GoDataNotice.component'
@@ -5,7 +6,6 @@ import GoPokemonForm from '~/containers/go/pokemon/GoPokemonForm.container'
 import GoPokemonFormNav from '~/containers/go/pokemon/GoPokemonFormNav.container'
 import GoPokemonHero from '~/containers/go/pokemon/GoPokemonHero.container'
 import { GoFormItem } from '~/containers/go/pokemon/utils/goFormItems.util'
-import { GO_PATH } from '~/containers/go/shared/goPath.module'
 
 interface GoPokemonProps {
   items: ReadonlyArray<GoFormItem>

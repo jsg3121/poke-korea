@@ -1,9 +1,9 @@
 import { memo } from 'react'
 
+import { buildGoPokemonPath } from '~/modules/goPath.module'
 import GoHubPokemonItem from '~/components/go/hub/GoHubPokemonItem.component'
 import PokemonCardSkeleton from '~/components/pokemonCard/PokemonCardSkeleton.component'
 
-import { buildGoPokemonPath } from '../shared/goPath.module'
 import { GoHubPokemonEdges } from './goHub.types'
 
 const SKELETON_COUNT = 4

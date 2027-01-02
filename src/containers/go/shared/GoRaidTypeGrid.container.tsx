@@ -1,9 +1,8 @@
 import { TYPE_ORDER } from '~/constants/typeEffectivenessChart'
 import { PokemonType } from '~/graphql/typeGenerated'
+import { buildGoRaidPath } from '~/modules/goPath.module'
 import { parseTypeLabel } from '~/modules/typeParams.module'
 import GoRaidTypeLink from '~/components/go/shared/GoRaidTypeLink.component'
-
-import { buildGoRaidPath } from './goPath.module'
 
 interface GoRaidTypeGridProps {
   excludedType?: PokemonType

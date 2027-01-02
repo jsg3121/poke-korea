@@ -3,14 +3,14 @@ import {
   GoRaidAttackerFragment,
   PokemonType,
 } from '~/graphql/typeGenerated'
-import { getImageSrc } from '~/modules/image.module'
-import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
-import { getGoMoveName } from '~/containers/go/shared/goMoveName.module'
 import {
   buildGoFormSlug,
   buildGoPokemonPath,
   isGoPrimal,
-} from '~/containers/go/shared/goPath.module'
+} from '~/modules/goPath.module'
+import { getImageSrc } from '~/modules/image.module'
+import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
+import { getGoMoveName } from '~/containers/go/shared/goMoveName.module'
 
 /**
  * API의 레이드 공격 포켓몬을 화면에 필요한 값으로 바꾼다.
