@@ -1,19 +1,24 @@
-import { GoPokemonFormFragment } from '~/graphql/typeGenerated'
+import { GoFormKind } from '~/graphql/typeGenerated'
 import { changeColor } from '~/modules/changeColor.module'
 import { getImageSrc } from '~/modules/image.module'
 import { pokemonNumberFormat } from '~/modules/pokemonCard.module'
 import { getTypeLabel } from '~/modules/typeParams.module'
+import GoFormBadge from '~/components/go/shared/GoFormBadge.component'
 import GoPokemonImage from '~/components/go/shared/GoPokemonImage.component'
 import Tag from '~/components/tag/Tag.component'
+import { isGoPrimal } from '~/containers/go/shared/goPath.module'
+
+import { GoFormItem } from './utils/goFormItems.util'
 
 interface GoPokemonHeroProps {
-  form: GoPokemonFormFragment
+  item: GoFormItem
   nameId: string
-  isFirst: boolean
 }
 
-const GoPokemonHero = ({ form, nameId, isFirst }: GoPokemonHeroProps) => {
+const GoPokemonHero = ({ item, nameId }: GoPokemonHeroProps) => {
+  const { form, title, isFirst, isShadow } = item
   const NameTag = isFirst ? 'h1' : 'h2'
+  const isMega = form.kind === GoFormKind.MEGA && !isGoPrimal(form.id)
   const typeText = form.types.map(getTypeLabel).join('/')
   const maxCps = [
     { level: 50, value: form.maxCpLevel50 },
@@ -50,16 +55,11 @@ const GoPokemonHero = ({ form, nameId, isFirst }: GoPokemonHeroProps) => {
           </p>
           <NameTag
             id={nameId}
-            className="break-keep text-center text-2xl font-bold text-black-2 desktop:text-left desktop:text-4xl"
+            className="break-keep text-center text-2xl font-bold text-black-2 desktop:text-left desktop:text-4xl [&>span]:align-middle"
           >
-            {isFirst ? `포켓몬고 ${form.name}` : form.name}
+            {title} {isShadow && <GoFormBadge kind="shadow" />}
+            {isMega && <GoFormBadge kind="mega" />}
           </NameTag>
-          {isFirst && (
-            <p className="break-keep text-center text-xs text-black-2 desktop:text-left desktop:text-base">
-              포켓몬 GO의 최대 CP와 능력치, 배우는 기술, 레이드 티어를
-              확인하세요.
-            </p>
-          )}
           <ul className="flex gap-2" aria-label="타입">
             {form.types.map((type) => (
               <li key={type}>

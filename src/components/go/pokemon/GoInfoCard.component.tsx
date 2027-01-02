@@ -1,11 +1,9 @@
 import { ReactNode } from 'react'
 
-export type GoCardTitleTag = 'h2' | 'h3'
-
 interface GoInfoCardProps {
   titleId: string
   title: string
-  titleTag: GoCardTitleTag
+  titleTag: 'h2' | 'h3'
   children: ReactNode
 }
 
