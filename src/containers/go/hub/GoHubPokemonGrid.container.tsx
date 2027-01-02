@@ -17,7 +17,7 @@ interface GoHubPokemonGridProps {
 
 const GoHubPokemonGrid = ({ edges, isLoading }: GoHubPokemonGridProps) => {
   return (
-    <ul className="grid w-full grid-cols-2 justify-items-center gap-x-4 gap-y-6 desktop:grid-cols-5">
+    <ul className="grid w-full grid-cols-2 justify-items-center gap-x-4 gap-y-6 pt-2 desktop:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] desktop:pt-4">
       {edges.map(({ node }, index) => (
         <li key={node.id} className="w-full">
           <GoHubPokemonItem
