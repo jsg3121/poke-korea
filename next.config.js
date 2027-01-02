@@ -436,6 +436,16 @@ const nextConfig = {
         ],
       },
       {
+        // 포켓몬 GO 포켓몬 폼·그림자 페이지 - 장기간 캐싱
+        source: '/go/pokemon/:number/:form',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=10800, s-maxage=86400',
+          },
+        ],
+      },
+      {
         // 포켓몬 GO 타입별 레이드 티어 - 장기간 캐싱
         source: '/go/raid-attackers/:type',
         headers: [

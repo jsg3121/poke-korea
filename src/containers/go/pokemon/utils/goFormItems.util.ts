@@ -3,14 +3,17 @@ import {
   GoPokemonFormFragment,
   GoRaidRankFragment,
 } from '~/graphql/typeGenerated'
-import { buildGoFormHash } from '~/containers/go/shared/goPath.module'
+import {
+  buildGoFormSlug,
+  buildGoPokemonPath,
+} from '~/containers/go/shared/goPath.module'
 
 export interface GoFormItem {
-  hash: string
-  label: string
-  /** 머리 영역의 제목. 첫 항목은 페이지 제목을 겸한다 */
-  title: string
-  isFirst: boolean
+  slug: string
+  path: string
+  /** 그림자는 같은 폼의 일반 모습 경로다 */
+  canonicalPath: string
+  name: string
   isShadow: boolean
   form: GoPokemonFormFragment
   moves: GoMoveSetFragment
@@ -21,17 +24,19 @@ export interface GoFormItem {
  * 폼 목록을 전환 항목으로 펼친다. 그림자가 있는 폼은 바로 뒤에 그림자 항목이 붙는다.
  *
  * @param forms - 기본 폼이 첫 번째인 목록. 순서를 그대로 유지한다
+ * @returns 첫 항목의 경로에는 slug가 없다
  */
 export const getGoFormItems = (
   forms: ReadonlyArray<GoPokemonFormFragment>,
 ): Array<GoFormItem> =>
   forms.flatMap((form, index) => {
-    const isFirst = index === 0
+    const slug = buildGoFormSlug(form.id, false)
+    const path = buildGoPokemonPath(form.number, index > 0 ? slug : undefined)
     const normalItem: GoFormItem = {
-      hash: buildGoFormHash(form.id, false),
-      label: form.name,
-      title: isFirst ? `포켓몬고 ${form.name}` : form.name,
-      isFirst,
+      slug,
+      path,
+      canonicalPath: path,
+      name: form.name,
       isShadow: false,
       form,
       moves: form.moves,
@@ -39,11 +44,12 @@ export const getGoFormItems = (
     }
     if (!form.shadow) return [normalItem]
 
+    const shadowSlug = buildGoFormSlug(form.id, true)
     const shadowItem: GoFormItem = {
-      hash: buildGoFormHash(form.id, true),
-      label: `그림자 ${form.name}`,
-      title: form.name,
-      isFirst: false,
+      slug: shadowSlug,
+      path: buildGoPokemonPath(form.number, shadowSlug),
+      canonicalPath: path,
+      name: `그림자 ${form.name}`,
       isShadow: true,
       form,
       moves: form.shadow,

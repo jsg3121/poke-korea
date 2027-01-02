@@ -1,48 +1,31 @@
-'use client'
-
-import { MouseEvent } from 'react'
-
+import IntentLink from '~/components/link/IntentLink.component'
 import { getFormLinkClass } from '~/containers/detail/utils/detailFormLink.util'
 
+import { GoFormItem } from './utils/goFormItems.util'
+
 interface GoPokemonFormNavProps {
-  items: ReadonlyArray<{ hash: string; label: string }>
-  activeIndex: number
-  onClickForm: (hash: string) => void
+  items: ReadonlyArray<GoFormItem>
+  activeSlug: string
 }
 
-const GoPokemonFormNav = ({
-  items,
-  activeIndex,
-  onClickForm,
-}: GoPokemonFormNavProps) => {
-  const handleClickLink = (event: MouseEvent<HTMLAnchorElement>) => {
-    const { metaKey, ctrlKey, shiftKey, altKey, currentTarget } = event
-    const { formHash } = currentTarget.dataset
-    if (metaKey || ctrlKey || shiftKey || altKey || formHash === undefined) {
-      return
-    }
-
-    event.preventDefault()
-    onClickForm(formHash)
-  }
-
+const GoPokemonFormNav = ({ items, activeSlug }: GoPokemonFormNavProps) => {
   return (
     <nav
       aria-label="포켓몬 모습 전환"
       className="w-full px-4 desktop:mx-auto desktop:max-w-7xl"
     >
       <ul className="flex flex-wrap items-center gap-3">
-        {items.map(({ hash, label }, index) => (
-          <li key={hash}>
-            <a
-              href={`#${hash}`}
-              data-form-hash={hash}
-              onClick={handleClickLink}
-              className={getFormLinkClass(index === activeIndex)}
-              aria-current={index === activeIndex ? 'true' : undefined}
+        {items.map(({ slug, path, name }) => (
+          <li key={slug}>
+            <IntentLink
+              href={path}
+              replace
+              scroll={false}
+              className={getFormLinkClass(slug === activeSlug)}
+              aria-current={slug === activeSlug ? 'page' : undefined}
             >
-              {label}
-            </a>
+              {name}
+            </IntentLink>
           </li>
         ))}
       </ul>

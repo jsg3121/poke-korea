@@ -7,7 +7,7 @@ import { getImageSrc } from '~/modules/image.module'
 import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
 import { getGoMoveName } from '~/containers/go/shared/goMoveName.module'
 import {
-  buildGoFormHash,
+  buildGoFormSlug,
   buildGoPokemonPath,
   isGoPrimal,
 } from '~/containers/go/shared/goPath.module'
@@ -24,12 +24,13 @@ export const toGoRaidEntry = (
   const { formId, name, number, imageCode, kind, isShadow, dps, percent } =
     attacker
   const isPrimal = isGoPrimal(formId)
-  const formHash = buildGoFormHash(formId, isShadow)
+  const slug = buildGoFormSlug(formId, isShadow)
+  const isDefaultForm = kind === GoFormKind.BASE && !isShadow
 
   return {
-    id: formHash,
+    id: slug,
     name,
-    href: buildGoPokemonPath(number, formHash),
+    href: buildGoPokemonPath(number, isDefaultForm ? undefined : slug),
     imageSrc: getImageSrc({ imageCode, isShiny: false }),
     types: attacker.types,
     isShadow,

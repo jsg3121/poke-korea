@@ -12,12 +12,10 @@ import { GoFormItem } from './utils/goFormItems.util'
 
 interface GoPokemonHeroProps {
   item: GoFormItem
-  nameId: string
 }
 
-const GoPokemonHero = ({ item, nameId }: GoPokemonHeroProps) => {
-  const { form, title, isFirst, isShadow } = item
-  const NameTag = isFirst ? 'h1' : 'h2'
+const GoPokemonHero = ({ item }: GoPokemonHeroProps) => {
+  const { form, name, isShadow } = item
   const isMega = form.kind === GoFormKind.MEGA && !isGoPrimal(form.id)
   const typeText = form.types.map(getTypeLabel).join('/')
   const maxCps = [
@@ -46,20 +44,20 @@ const GoPokemonHero = ({ item, nameId }: GoPokemonHeroProps) => {
           alt={`${typeText} 타입 포켓몬 ${form.name}의 이미지`}
           imageSize={{ width: 288, height: 288 }}
           sizeClassName="h-48 w-48 [filter:drop-shadow(0px_5px_5px_#000000)] desktop:h-72 desktop:w-72"
-          isHighPriority={isFirst}
+          isHighPriority
         />
 
         <div className="flex w-full min-w-0 flex-col items-center gap-2 desktop:w-auto desktop:flex-1 desktop:items-start">
           <p className="text-xs font-semibold text-black-2 desktop:text-base">
             No.{pokemonNumberFormat(form.number)}
           </p>
-          <NameTag
-            id={nameId}
-            className="break-keep text-center text-2xl font-bold text-black-2 desktop:text-left desktop:text-4xl [&>span]:align-middle"
-          >
-            {title} {isShadow && <GoFormBadge kind="shadow" />}
+          <div className="flex flex-wrap items-center justify-center gap-2 desktop:justify-start">
+            <h1 className="break-keep text-center text-2xl font-bold text-black-2 desktop:text-left desktop:text-4xl">
+              포켓몬고 {name}
+            </h1>
+            {isShadow && <GoFormBadge kind="shadow" />}
             {isMega && <GoFormBadge kind="mega" />}
-          </NameTag>
+          </div>
           <ul className="flex gap-2" aria-label="타입">
             {form.types.map((type) => (
               <li key={type}>

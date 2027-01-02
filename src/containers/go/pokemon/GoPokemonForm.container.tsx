@@ -14,8 +14,7 @@ interface GoPokemonFormProps {
 }
 
 const GoPokemonForm = ({ item }: GoPokemonFormProps) => {
-  const { hash, label, form, moves, raidRanks, isFirst, isShadow } = item
-  const titleTag = isFirst ? 'h2' : 'h3'
+  const { name, form, moves, raidRanks, isShadow } = item
   const stats = [
     { label: '공격', value: form.attack },
     { label: '방어', value: form.defense },
@@ -24,11 +23,7 @@ const GoPokemonForm = ({ item }: GoPokemonFormProps) => {
 
   return (
     <div className="flex w-full flex-col gap-5 px-4 desktop:mx-auto desktop:max-w-7xl desktop:gap-8">
-      <GoInfoCard
-        titleId={`go-stats-${hash}`}
-        title="능력치"
-        titleTag={titleTag}
-      >
+      <GoInfoCard titleId="go-stats" title="능력치">
         <StatBar stats={stats} showTotal={false} animated={false} />
         {isShadow && <GoPokemonShadow form={form} />}
       </GoInfoCard>
@@ -38,23 +33,15 @@ const GoPokemonForm = ({ item }: GoPokemonFormProps) => {
         aria-label="배우는 기술"
         className="grid w-full grid-cols-1 gap-5 desktop:grid-cols-2 desktop:items-start desktop:gap-8"
       >
-        <GoInfoCard
-          titleId={`go-fast-moves-${hash}`}
-          title="노말 어택"
-          titleTag={titleTag}
-        >
+        <GoInfoCard titleId="go-fast-moves" title="노말 어택">
           <GoMoveTable
-            caption={`${label} 노말 어택 목록 (레이드·체육관 기준)`}
+            caption={`${name} 노말 어택 목록 (레이드·체육관 기준)`}
             moves={getGoMoveRows(moves.fastMoves, moves.legacyMoveIds)}
           />
         </GoInfoCard>
-        <GoInfoCard
-          titleId={`go-charged-moves-${hash}`}
-          title="스페셜 어택"
-          titleTag={titleTag}
-        >
+        <GoInfoCard titleId="go-charged-moves" title="스페셜 어택">
           <GoMoveTable
-            caption={`${label} 스페셜 어택 목록 (레이드·체육관 기준)`}
+            caption={`${name} 스페셜 어택 목록 (레이드·체육관 기준)`}
             moves={getGoMoveRows(moves.chargedMoves, moves.legacyMoveIds)}
           />
           {isShadow && (
@@ -71,11 +58,7 @@ const GoPokemonForm = ({ item }: GoPokemonFormProps) => {
         </GoInfoCard>
       </div>
 
-      <GoInfoCard
-        titleId={`go-raid-${hash}`}
-        title="레이드 티어"
-        titleTag={titleTag}
-      >
+      <GoInfoCard titleId="go-raid" title="레이드 티어">
         <GoRaidRankList
           ranks={toGoRaidRanks(raidRanks)}
           rankLimit={GO_RAID_RANK_LIMIT}
