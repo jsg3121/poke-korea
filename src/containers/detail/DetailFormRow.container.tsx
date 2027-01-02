@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 
 import RegionIcon from '~/assets/icons/region.svg'
 import ShinyIcon from '~/assets/icons/sparkle.svg'
+import { getFormLinkClass } from '~/utils/formLink.util'
 import { DetailContext } from '~/context/Detail.context'
 import Ball from '~/components/ball/Ball.component'
 import ShinyRate from '~/components/detail.summary/summary.shinyRate/ShinyRate.component'
@@ -13,7 +14,6 @@ import IntentLink from '~/components/link/IntentLink.component'
 
 import DetailWebpFormIcon from './DetailWebpFormIcon.component'
 import { getFormBasePath } from './modules/activeForm.module'
-import { getFormLinkClass } from './utils/detailFormLink.util'
 
 const DetailFormRow = () => {
   const { pokemonBaseInfo, activeType, activeIndex } = useContext(DetailContext)
