@@ -79,18 +79,21 @@ const GoHubPokemonList = ({
           autoComplete="off"
           spellCheck={false}
         />
-        <p role="status" className="text-sm text-primary-3">
-          {isLoading && '포켓몬을 찾는 중'}
-          {!isLoading && (edges.length > 0 || isEmpty) && (
-            <>
-              포켓몬{' '}
-              <strong className="text-base font-semibold text-primary-4 desktop:text-lg">
-                {totalCount}
-              </strong>
-              마리
-            </>
-          )}
-        </p>
+        <div className="flex items-baseline justify-between gap-2 text-sm text-primary-3">
+          <p role="status">
+            {isLoading && '포켓몬을 찾는 중'}
+            {!isLoading && (edges.length > 0 || isEmpty) && (
+              <>
+                포켓몬{' '}
+                <strong className="text-base font-semibold text-primary-4 desktop:text-lg">
+                  {totalCount}
+                </strong>
+                마리
+              </>
+            )}
+          </p>
+          <p className="text-right">CP는 레벨 50 최대 CP예요</p>
+        </div>
       </div>
 
       {isEmpty ? (

@@ -58,8 +58,11 @@ const GoHubPokemonItem = ({
         className="mt-2 grid w-full grid-cols-2 gap-x-2 pl-2 text-2xs leading-4 desktop:mt-4 desktop:gap-x-4 desktop:text-sm desktop:leading-6"
         aria-label="능력치"
       >
-        <div className="col-span-2 flex justify-between gap-1">
-          <dt className="whitespace-nowrap">최대 CP (레벨 50)</dt>
+        <div className="flex justify-between gap-1">
+          <dt className="whitespace-nowrap">
+            <span aria-hidden="true">CP</span>
+            <span className="sr-only">최대 CP (레벨 50)</span>
+          </dt>
           <dd className="font-bold text-black">
             {maxCp.toLocaleString('ko-KR')}
           </dd>

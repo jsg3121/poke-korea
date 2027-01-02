@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import Chip from '~/components/chip/Chip.component'
 import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
+import GoRaidRankHeader from '~/components/go/raid/GoRaidRankHeader.component'
 import GoRaidRankItem from '~/components/go/raid/GoRaidRankItem.component'
 import GoRaidTopCard from '~/components/go/raid/GoRaidTopCard.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
@@ -66,31 +67,37 @@ const GoRaidRanking = ({ typeLabel, entries }: GoRaidRankingProps) => {
           onClick={handleClickMegaFilter}
         />
       </div>
-      <p className="mb-4 text-xs text-primary-3 desktop:text-sm">
-        메가 제외를 누르면 원시회귀도 빠져요. %는 제외하기 전 1위와 비교한
-        값이에요.
-      </p>
+      <div className="mb-4 flex flex-col gap-1 break-keep text-xs text-primary-3 desktop:text-sm">
+        <p>
+          순위는 DPS(1초에 주는 데미지)와 버티는 힘을 함께 계산한 점수순이에요.
+          1위 대비는 이 점수를 1위와 비교한 값이에요.
+        </p>
+        <p>
+          메가 제외를 누르면 원시회귀도 빠져요. 제외해도 1위 대비는 바뀌지
+          않아요.
+        </p>
+      </div>
       <p role="status" className="sr-only">
         포켓몬 {visibleEntries.length}마리 표시 중
       </p>
-      <ol className="grid grid-cols-2 gap-x-4 gap-y-6 pt-1 desktop:mx-auto desktop:max-w-3xl desktop:grid-cols-3 desktop:gap-x-6">
+      <ol className="grid grid-cols-2 gap-x-4 gap-y-6 pt-1 desktop:mx-auto desktop:max-w-3xl desktop:grid-cols-3 desktop:gap-x-6 desktop:pt-4">
         {topEntries.map((entry, index) => (
           <GoRaidTopCard key={entry.id} rank={index + 1} entry={entry} />
         ))}
       </ol>
       {restEntries.length > 0 && (
-        <ol
-          start={GO_RAID_TOP_COUNT + 1}
-          className="mt-6 flex flex-col gap-2 desktop:mt-8"
-        >
-          {restEntries.map((entry, index) => (
-            <GoRaidRankItem
-              key={entry.id}
-              rank={GO_RAID_TOP_COUNT + index + 1}
-              entry={entry}
-            />
-          ))}
-        </ol>
+        <div className="mt-6 desktop:mt-8">
+          <GoRaidRankHeader />
+          <ol start={GO_RAID_TOP_COUNT + 1} className="flex flex-col gap-2">
+            {restEntries.map((entry, index) => (
+              <GoRaidRankItem
+                key={entry.id}
+                rank={GO_RAID_TOP_COUNT + index + 1}
+                entry={entry}
+              />
+            ))}
+          </ol>
+        </div>
       )}
     </section>
   )
