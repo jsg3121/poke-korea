@@ -3,6 +3,7 @@ import { notFound, permanentRedirect, RedirectType } from 'next/navigation'
 
 import GoPokemonPageShell from '../_components/GoPokemonPageShell'
 import { fetchGoPokemon } from '../_fetch/goPokemon.fetch'
+import { fetchGoRaidCounters } from '../_fetch/goRaidCounters.fetch'
 import { generateGoPokemonMetadata } from '../_metadata/goPokemonMetadata'
 
 interface GoPokemonFormPageProps {
@@ -38,10 +39,13 @@ const GoPokemonFormPage = async ({ params }: GoPokemonFormPageProps) => {
     permanentRedirect(activeItem.path, RedirectType.replace)
   }
 
+  const raidCounters = await fetchGoRaidCounters(activeItem.form.id)
+
   return (
     <GoPokemonPageShell
       items={items}
       activeItem={activeItem}
+      raidCounters={raidCounters}
       sourceUpdatedAt={sourceUpdatedAt}
     />
   )

@@ -9,9 +9,9 @@ import {
   PokemonType,
 } from '~/graphql/typeGenerated'
 import { initializeApollo } from '~/modules/apolloClient.module'
-import { toGoRaidEntry } from '~/containers/go/raid/modules/goRaidEntry.module'
 import { parseGoRaidTypeSlug } from '~/containers/go/raid/modules/goRaidType.module'
 import { GO_RAID_FILTER_POOL } from '~/containers/go/shared/go.constants'
+import { toGoRaidEntry } from '~/containers/go/shared/goRaidEntry.module'
 import GoRaidAttackers from '~/views/go/GoRaidAttackers.view'
 
 import {

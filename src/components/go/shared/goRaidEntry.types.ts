@@ -22,4 +22,6 @@ export interface GoRaidEntry {
   percent: number
   /** 기술, 점수, 타입이 같아 이 줄로 묶은 다른 폼의 수 */
   sameFormCount: number
+  /** 보스가 정해진 카운터에만 있다 */
+  survivalSeconds?: number
 }

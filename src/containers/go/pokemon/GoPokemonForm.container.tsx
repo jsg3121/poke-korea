@@ -2,10 +2,12 @@ import GoCatchCpCard from '~/components/go/pokemon/GoCatchCpCard.component'
 import GoInfoCard from '~/components/go/pokemon/GoInfoCard.component'
 import GoMoveTable from '~/components/go/pokemon/GoMoveTable.component'
 import GoRaidRankList from '~/components/go/pokemon/GoRaidRankList.component'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
 import StatBar from '~/components/statBar/StatBar.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
 
 import GoPokemonShadow from './GoPokemonShadow.container'
+import GoRaidCounters from './GoRaidCounters.container'
 import { toGoCatchCpInfo } from './utils/goCatchCp.util'
 import { GoFormItem } from './utils/goFormItems.util'
 import { getGoMoveRows } from './utils/goMoves.util'
@@ -13,9 +15,10 @@ import { toGoRaidRanks } from './utils/goRaidRanks.util'
 
 interface GoPokemonFormProps {
   item: GoFormItem
+  raidCounters: ReadonlyArray<GoRaidEntry>
 }
 
-const GoPokemonForm = ({ item }: GoPokemonFormProps) => {
+const GoPokemonForm = ({ item, raidCounters }: GoPokemonFormProps) => {
   const { name, form, moves, raidRanks, isShadow } = item
   const stats = [
     { label: '공격', value: form.attack },
@@ -71,6 +74,10 @@ const GoPokemonForm = ({ item }: GoPokemonFormProps) => {
           rankLimit={GO_RAID_RANK_LIMIT}
         />
       </GoInfoCard>
+
+      {raidCounters.length > 0 && (
+        <GoRaidCounters name={name} counters={raidCounters} />
+      )}
     </div>
   )
 }
