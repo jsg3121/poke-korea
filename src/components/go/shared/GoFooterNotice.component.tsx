@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 
-import { GO_PATH } from '~/containers/go/shared/goPath.module'
+import { GO_PATH } from '~/modules/goPath.module'
 
 interface GoFooterNoticeProps {
   className: string

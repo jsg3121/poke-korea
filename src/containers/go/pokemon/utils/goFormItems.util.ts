@@ -3,10 +3,7 @@ import {
   GoPokemonFormFragment,
   GoRaidRankFragment,
 } from '~/graphql/typeGenerated'
-import {
-  buildGoFormSlug,
-  buildGoPokemonPath,
-} from '~/containers/go/shared/goPath.module'
+import { buildGoFormSlug, buildGoPokemonPath } from '~/modules/goPath.module'
 
 export interface GoFormItem {
   slug: string

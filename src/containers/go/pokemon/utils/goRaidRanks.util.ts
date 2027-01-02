@@ -1,7 +1,7 @@
 import { GoRaidRankFragment } from '~/graphql/typeGenerated'
+import { buildGoRaidPath } from '~/modules/goPath.module'
 import { GoRaidRank } from '~/components/go/pokemon/GoRaidRankList.component'
 import { getGoMoveName } from '~/containers/go/shared/goMoveName.module'
-import { buildGoRaidPath } from '~/containers/go/shared/goPath.module'
 
 /**
  * API의 레이드 순위를 화면에 필요한 값으로 바꾼다.

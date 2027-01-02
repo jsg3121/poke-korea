@@ -3,13 +3,13 @@ import { Metadata } from 'next'
 import { getGoWebPageJsonLd } from '~/constants/goJsonLd'
 import { createMetadata } from '~/constants/seoMetaData'
 import { PokemonType } from '~/graphql/typeGenerated'
+import { buildGoRaidPath, GO_PATH } from '~/modules/goPath.module'
 import { getTypeLabel } from '~/modules/typeParams.module'
 import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
 import {
   getGoRaidTopNames,
   GO_RAID_TOP_COUNT,
 } from '~/containers/go/raid/modules/goRaidText.module'
-import { buildGoRaidPath, GO_PATH } from '~/containers/go/shared/goPath.module'
 
 const buildGoRaidSeoText = (
   type: PokemonType,

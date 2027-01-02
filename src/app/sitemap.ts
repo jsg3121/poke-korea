@@ -20,12 +20,12 @@ import {
   PokemonType,
 } from '~/graphql/typeGenerated'
 import { initializeApollo } from '~/modules/apolloClient.module'
-import { TYPE_SLUGS } from '~/modules/typeParams.module'
 import {
   buildGoPokemonPath,
   buildGoRaidPath,
   GO_PATH,
-} from '~/containers/go/shared/goPath.module'
+} from '~/modules/goPath.module'
+import { TYPE_SLUGS } from '~/modules/typeParams.module'
 
 export const revalidate = 21600
 

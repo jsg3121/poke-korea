@@ -1,4 +1,5 @@
-import { GO_PATH } from '../../shared/goPath.module'
+import { GO_PATH } from '~/modules/goPath.module'
+
 import { parseGoPositiveInt } from '../../shared/goPositiveInt.module'
 
 export const GO_HUB_PAGE_SIZE = 20

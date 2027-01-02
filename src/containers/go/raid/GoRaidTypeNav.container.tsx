@@ -1,6 +1,6 @@
 import { PokemonType } from '~/graphql/typeGenerated'
+import { GO_PATH } from '~/modules/goPath.module'
 import LinkButton from '~/components/button/LinkButton.component'
-import { GO_PATH } from '~/containers/go/shared/goPath.module'
 import GoRaidTypeGrid from '~/containers/go/shared/GoRaidTypeGrid.container'
 
 interface GoRaidTypeNavProps {

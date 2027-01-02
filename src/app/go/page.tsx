@@ -9,12 +9,12 @@ import {
   GetGoPokemonListQueryVariables,
 } from '~/graphql/typeGenerated'
 import { initializeApollo } from '~/modules/apolloClient.module'
+import { GO_PATH } from '~/modules/goPath.module'
 import {
   buildGoHubPath,
   GO_HUB_PAGE_SIZE,
   parseGoHubPage,
 } from '~/containers/go/hub/utils/goHubPage.util'
-import { GO_PATH } from '~/containers/go/shared/goPath.module'
 import GoHub from '~/views/go/GoHub.view'
 
 import {
