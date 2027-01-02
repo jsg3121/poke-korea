@@ -1,12 +1,9 @@
-import { GoFormKind } from '~/graphql/typeGenerated'
 import { changeColor } from '~/modules/changeColor.module'
 import { getImageSrc } from '~/modules/image.module'
 import { pokemonNumberFormat } from '~/modules/pokemonCard.module'
 import { getTypeLabel } from '~/modules/typeParams.module'
-import GoFormBadge from '~/components/go/shared/GoFormBadge.component'
 import GoPokemonImage from '~/components/go/shared/GoPokemonImage.component'
 import Tag from '~/components/tag/Tag.component'
-import { isGoPrimal } from '~/containers/go/shared/goPath.module'
 
 import { GoFormItem } from './utils/goFormItems.util'
 
@@ -15,8 +12,7 @@ interface GoPokemonHeroProps {
 }
 
 const GoPokemonHero = ({ item }: GoPokemonHeroProps) => {
-  const { form, name, isShadow } = item
-  const isMega = form.kind === GoFormKind.MEGA && !isGoPrimal(form.id)
+  const { form, name } = item
   const typeText = form.types.map(getTypeLabel).join('/')
   const maxCps = [
     { level: 50, value: form.maxCpLevel50 },
@@ -51,13 +47,9 @@ const GoPokemonHero = ({ item }: GoPokemonHeroProps) => {
           <p className="text-xs font-semibold text-black-2 desktop:text-base">
             No.{pokemonNumberFormat(form.number)}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2 desktop:justify-start">
-            <h1 className="break-keep text-center text-2xl font-bold text-black-2 desktop:text-left desktop:text-4xl">
-              {name}
-            </h1>
-            {isShadow && <GoFormBadge kind="shadow" />}
-            {isMega && <GoFormBadge kind="mega" />}
-          </div>
+          <h1 className="break-keep text-center text-2xl font-bold text-black-2 desktop:text-left desktop:text-4xl">
+            {name}
+          </h1>
           <ul className="flex gap-2" aria-label="타입">
             {form.types.map((type) => (
               <li key={type}>
