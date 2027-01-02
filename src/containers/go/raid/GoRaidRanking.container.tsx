@@ -4,7 +4,6 @@ import { useState } from 'react'
 
 import Chip from '~/components/chip/Chip.component'
 import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
-import GoRaidRankHeader from '~/components/go/raid/GoRaidRankHeader.component'
 import GoRaidRankItem from '~/components/go/raid/GoRaidRankItem.component'
 import GoRaidTopCard from '~/components/go/raid/GoRaidTopCard.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
@@ -52,7 +51,7 @@ const GoRaidRanking = ({ typeLabel, entries }: GoRaidRankingProps) => {
       <div
         role="group"
         aria-label="순위에서 제외할 포켓몬"
-        className="mb-2 flex flex-wrap gap-6"
+        className="mb-3 flex flex-wrap gap-2"
       >
         <Chip
           label="그림자 제외"
@@ -86,18 +85,18 @@ const GoRaidRanking = ({ typeLabel, entries }: GoRaidRankingProps) => {
         ))}
       </ol>
       {restEntries.length > 0 && (
-        <div className="mt-6 desktop:mt-8">
-          <GoRaidRankHeader />
-          <ol start={GO_RAID_TOP_COUNT + 1} className="flex flex-col gap-2">
-            {restEntries.map((entry, index) => (
-              <GoRaidRankItem
-                key={entry.id}
-                rank={GO_RAID_TOP_COUNT + index + 1}
-                entry={entry}
-              />
-            ))}
-          </ol>
-        </div>
+        <ol
+          start={GO_RAID_TOP_COUNT + 1}
+          className="mt-6 grid grid-cols-1 gap-3 desktop:mt-8 desktop:grid-cols-[repeat(auto-fill,minmax(20rem,1fr))] desktop:gap-4"
+        >
+          {restEntries.map((entry, index) => (
+            <GoRaidRankItem
+              key={entry.id}
+              rank={GO_RAID_TOP_COUNT + index + 1}
+              entry={entry}
+            />
+          ))}
+        </ol>
       )}
     </section>
   )

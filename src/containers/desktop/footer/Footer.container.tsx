@@ -11,7 +11,7 @@ const Footer = () => {
         Pokémon content and materials are trademarks and copyrights of Nintendo
         or its licensors. All rights reserved.
       </p>
-      <GoFooterNotice className="w-full min-h-6 leading-5 text-center text-primary-3" />
+      <GoFooterNotice className="relative -top-0.5 w-full leading-6 text-center text-primary-3" />
       <nav className="w-full mt-2 text-center">
         <IntentLink
           href="/privacy"
