@@ -17,6 +17,8 @@ const GoRaidTopCard = ({ rank, entry }: GoRaidTopCardProps) => {
   const dpsText = entry.dps.toFixed(1)
   const percentText = `${entry.percent.toFixed(1)}%`
   const shadowText = entry.isShadow ? '그림자 ' : ''
+  const sameFormText =
+    entry.sameFormCount > 0 ? `, 다른 폼 ${entry.sameFormCount}개도 같음` : ''
   const stats = [
     { label: 'DPS', value: dpsText },
     { label: '1위 대비', value: percentText },
@@ -32,7 +34,7 @@ const GoRaidTopCard = ({ rank, entry }: GoRaidTopCardProps) => {
         imageAlt={`${entry.name}의 이미지`}
         imageSize={{ width: 160, height: 160 }}
         isHighPriority
-        ariaLabel={`${rank}위 ${shadowText}${entry.name}, DPS ${dpsText}, 1위 대비 ${percentText}`}
+        ariaLabel={`${rank}위 ${shadowText}${entry.name}, DPS ${dpsText}, 1위 대비 ${percentText}${sameFormText}`}
         ballBadge={
           (entry.isShadow || entry.isMega) && (
             <span className="absolute -left-1 -top-1 z-10 flex">
@@ -54,6 +56,11 @@ const GoRaidTopCard = ({ rank, entry }: GoRaidTopCardProps) => {
         }
       >
         <div className="mt-1.5 flex w-full flex-col gap-0.5 pl-2 desktop:mt-2 desktop:pr-2">
+          {entry.sameFormCount > 0 && (
+            <p className="break-keep text-[0.625rem] font-medium leading-3 text-black-2 desktop:text-xs">
+              다른 폼 {entry.sameFormCount}개도 같아요
+            </p>
+          )}
           <dl className="flex flex-wrap items-center justify-between gap-x-0.5 border-b border-solid border-black-2/25 pb-0.5 text-2xs font-semibold leading-4 text-black desktop:text-sm desktop:leading-5">
             {stats.map(({ label, value }) => (
               <div
