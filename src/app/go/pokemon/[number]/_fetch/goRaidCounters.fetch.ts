@@ -4,8 +4,8 @@ import {
   GetGoRaidCountersQueryVariables,
 } from '~/graphql/typeGenerated'
 import { initializeApollo } from '~/modules/apolloClient.module'
-import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
-import { toGoRaidEntry } from '~/containers/go/raid/modules/goRaidEntry.module'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
+import { toGoRaidEntry } from '~/containers/go/shared/goRaidEntry.module'
 
 const GO_RAID_COUNTER_POOL = 80
 

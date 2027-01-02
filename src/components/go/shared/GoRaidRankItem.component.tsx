@@ -26,6 +26,17 @@ const SURFACE_CLASS = {
   },
 } as const
 
+const STATS_CLASS = {
+  inline: {
+    list: 'flex flex-wrap items-baseline justify-between gap-x-2',
+    item: 'flex items-baseline gap-1 whitespace-nowrap',
+  },
+  columns: {
+    list: 'grid grid-cols-3 gap-x-2 desktop:flex desktop:flex-wrap desktop:items-baseline desktop:justify-between',
+    item: 'flex flex-col items-center whitespace-nowrap desktop:flex-row desktop:items-baseline desktop:gap-1',
+  },
+} as const
+
 const GoRaidRankItem = ({
   rank,
   entry,
@@ -46,6 +57,8 @@ const GoRaidRankItem = ({
     ...survivalStats,
     { label: '1위 대비', value: `${entry.percent.toFixed(1)}%` },
   ]
+  const statsClass =
+    STATS_CLASS[survivalStats.length > 0 ? 'columns' : 'inline']
   const shadowGlowClassName = entry.isShadow
     ? ` ${GO_SHADOW_GLOW_CLASS.small}`
     : ''
@@ -107,12 +120,9 @@ const GoRaidRankItem = ({
         </div>
       </div>
       <div className="mt-auto">
-        <dl className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2">
+        <dl className={`mb-1.5 ${statsClass.list}`}>
           {stats.map(({ label, value }) => (
-            <div
-              key={label}
-              className="flex items-baseline gap-1 whitespace-nowrap"
-            >
+            <div key={label} className={statsClass.item}>
               <dt className="text-xs text-black-2">{label}</dt>
               <dd className="text-base font-bold">{value}</dd>
             </div>

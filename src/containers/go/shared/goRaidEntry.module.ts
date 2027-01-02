@@ -9,7 +9,7 @@ import {
   isGoPrimal,
 } from '~/modules/goPath.module'
 import { getImageSrc } from '~/modules/image.module'
-import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
 import { getGoMoveName } from '~/containers/go/shared/goMoveName.module'
 
 /**

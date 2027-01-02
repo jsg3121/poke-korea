@@ -3,11 +3,10 @@ import {
   getNameHeaderClass,
 } from '~/modules/pokemonCard.module'
 import GoFormBadge from '~/components/go/shared/GoFormBadge.component'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
+import GoRaidMove from '~/components/go/shared/GoRaidMove.component'
 import { GO_SHADOW_GLOW_CLASS } from '~/components/go/shared/goShadowGlow.constants'
 import PokemonCardShell from '~/components/pokemonCard/PokemonCardShell.component'
-
-import { GoRaidEntry } from './goRaidEntry.types'
-import GoRaidMove from './GoRaidMove.component'
 
 interface GoRaidTopCardProps {
   rank: number

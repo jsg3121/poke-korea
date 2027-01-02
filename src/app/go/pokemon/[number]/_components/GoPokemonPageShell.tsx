@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 
 import { getGoWebPageJsonLd } from '~/constants/goJsonLd'
 import { GO_PATH } from '~/modules/goPath.module'
-import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
 import { GoFormItem } from '~/containers/go/pokemon/utils/goFormItems.util'
 import GoPokemon from '~/views/go/GoPokemon.view'
 

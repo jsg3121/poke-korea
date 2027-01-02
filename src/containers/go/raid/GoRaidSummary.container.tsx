@@ -1,4 +1,4 @@
-import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
 import PageHeader from '~/components/pageHeader/PageHeader.component'
 
 import {

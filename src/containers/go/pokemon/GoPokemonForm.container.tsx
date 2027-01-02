@@ -2,7 +2,7 @@ import GoCatchCpCard from '~/components/go/pokemon/GoCatchCpCard.component'
 import GoInfoCard from '~/components/go/pokemon/GoInfoCard.component'
 import GoMoveTable from '~/components/go/pokemon/GoMoveTable.component'
 import GoRaidRankList from '~/components/go/pokemon/GoRaidRankList.component'
-import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
 import StatBar from '~/components/statBar/StatBar.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
 

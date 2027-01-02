@@ -5,8 +5,8 @@ import { useState } from 'react'
 import Chip from '~/components/chip/Chip.component'
 import InfoTip from '~/components/common/InfoTip.component'
 import GoInfoCard from '~/components/go/pokemon/GoInfoCard.component'
-import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
-import GoRaidRankItem from '~/components/go/raid/GoRaidRankItem.component'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
+import GoRaidRankItem from '~/components/go/shared/GoRaidRankItem.component'
 
 interface GoRaidCountersProps {
   name: string

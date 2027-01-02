@@ -3,9 +3,9 @@
 import { useState } from 'react'
 
 import Chip from '~/components/chip/Chip.component'
-import { GoRaidEntry } from '~/components/go/raid/goRaidEntry.types'
-import GoRaidRankItem from '~/components/go/raid/GoRaidRankItem.component'
 import GoRaidTopCard from '~/components/go/raid/GoRaidTopCard.component'
+import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
+import GoRaidRankItem from '~/components/go/shared/GoRaidRankItem.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
 
 import { GO_RAID_TOP_COUNT } from './modules/goRaidText.module'
