@@ -19,6 +19,12 @@ const getOtherFormContents = (
   ]
 }
 
+const getCatchCpText = ({ name, catchCp }: GoFormItem['form']): string => {
+  if (!catchCp) return ''
+  const target = catchCp.name === name ? '' : `${catchCp.name} `
+  return `레이드에서 잡을 때 ${target}100% CP ${catchCp.raid.toLocaleString('ko-KR')}. `
+}
+
 /**
  * 제목과 설명을 만든다. 메타데이터와 JSON-LD가 함께 쓴다.
  *
@@ -38,14 +44,15 @@ export const getGoPokemonSeoText = (
   const chargedCount = getGoMoveRows(chargedMoves, legacyMoveIds).length
 
   const contents = [
-    `노말 어택 ${fastCount}개와 스페셜 어택 ${chargedCount}개 기술`,
-    '레이드 티어',
+    `기술 ${fastCount + chargedCount}개`,
+    '레이드 카운터·티어',
     ...(activeItem.slug === items[0].slug ? getOtherFormContents(items) : []),
   ].join(', ')
+  const catchCpText = getCatchCpText(form)
 
   return {
     title: `포켓몬고 ${name} 최대 CP·기술·레이드 티어`,
-    description: `포켓몬고 ${name} 최대 CP ${level50}(레벨 50)·${level40}(레벨 40), 공격 ${attack}·방어 ${defense}·체력 ${stamina}. ${contents}까지 한국어로 확인하세요.`,
+    description: `포켓몬고 ${name} 최대 CP ${level50}(레벨 50)·${level40}(레벨 40), 공격 ${attack}·방어 ${defense}·체력 ${stamina}. ${catchCpText}${contents}까지 확인하세요.`,
   }
 }
 
