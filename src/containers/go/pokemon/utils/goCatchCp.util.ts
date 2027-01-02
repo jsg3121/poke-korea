@@ -6,7 +6,7 @@ const WEATHER_NAMES: Record<GoWeather, string> = {
   [GoWeather.CLEAR]: '맑음',
   [GoWeather.RAINY]: '비',
   [GoWeather.PARTLY_CLOUDY]: '약간 구름',
-  [GoWeather.OVERCAST]: '구름',
+  [GoWeather.OVERCAST]: '흐림',
   [GoWeather.WINDY]: '강풍',
   [GoWeather.SNOW]: '눈',
   [GoWeather.FOG]: '안개',
