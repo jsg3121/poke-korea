@@ -35,15 +35,6 @@ const GoDataNotice = ({ sourceUpdatedAt }: GoDataNoticeProps) => {
           alexelgt/game_masters
         </a>
       </p>
-      <p className="mt-2">
-        포케 코리아는 비공식 팬 사이트이며, 포켓몬 GO의 권리는 원저작자에게
-        있어요.
-      </p>
-      <p>
-        Pokémon GO content and materials are trademarks and copyrights of
-        Niantic, Scopely, The Pokémon Company, Nintendo or their licensors. All
-        rights reserved.
-      </p>
     </aside>
   )
 }
