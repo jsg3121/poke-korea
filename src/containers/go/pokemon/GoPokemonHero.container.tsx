@@ -68,11 +68,11 @@ const GoPokemonHero = ({ form, nameId, isFirst }: GoPokemonHeroProps) => {
             ))}
           </ul>
 
-          <dl className="mt-2 flex w-full max-w-sm gap-2 desktop:w-auto">
+          <dl className="mt-2 flex w-full max-w-sm gap-2">
             {maxCps.map(({ level, value }) => (
               <div
                 key={level}
-                className="min-w-0 flex-1 rounded-xl bg-primary-1 px-3 py-2 text-center text-primary-4 desktop:w-44 desktop:flex-initial"
+                className="min-w-0 flex-1 rounded-xl bg-primary-1 px-3 py-2 text-center text-primary-4 desktop:max-w-44"
               >
                 <dt className="text-xs desktop:text-sm">
                   최대 CP (레벨 {level})
