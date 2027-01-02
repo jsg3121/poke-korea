@@ -1,3 +1,4 @@
+import GoFooterNotice from '~/components/go/shared/GoFooterNotice.component'
 import IntentLink from '~/components/link/IntentLink.component'
 
 const Footer = () => {
@@ -10,6 +11,7 @@ const Footer = () => {
         Pokémon content and materials are trademarks and copyrights of Nintendo
         or its licensors. All rights reserved.
       </p>
+      <GoFooterNotice className="w-full leading-5 text-center text-[10px] text-primary-3 last:mb-0 mb-2" />
       <nav className="w-full text-center">
         <IntentLink
           href="/privacy"
