@@ -20,4 +20,6 @@ export interface GoRaidEntry {
   dps: number
   /** 거르기 전 1위를 100으로 둔 점수 비율 */
   percent: number
+  /** 기술, 점수, 타입이 같아 이 줄로 묶은 다른 폼의 수 */
+  sameFormCount: number
 }

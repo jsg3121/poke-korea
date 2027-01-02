@@ -43,5 +43,6 @@ export const toGoRaidEntry = (
     },
     dps,
     percent,
+    sameFormCount: attacker.sameFormCount,
   }
 }

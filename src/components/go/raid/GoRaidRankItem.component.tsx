@@ -50,6 +50,11 @@ const GoRaidRankItem = ({ rank, entry }: GoRaidRankItemProps) => {
             <Tag key={type} type={type} />
           ))}
         </div>
+        {entry.sameFormCount > 0 && (
+          <p className="mt-1 break-words break-keep text-xs text-primary-1">
+            다른 폼 {entry.sameFormCount}개도 같아요
+          </p>
+        )}
       </div>
       <dl className="col-span-2 col-start-3 row-start-2 flex flex-col gap-1 desktop:contents">
         <GoRaidMove label="노말 어택" move={entry.fastMove} variant="row" />

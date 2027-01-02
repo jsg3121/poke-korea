@@ -449,4 +449,5 @@ fragment GoRaidAttacker on GoRaidAttacker {
   isChargedMoveLegacy
   dps
   percent
+  sameFormCount
 }
