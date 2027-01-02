@@ -1,12 +1,11 @@
 'use client'
 
-import { useState } from 'react'
-
-import Chip from '~/components/chip/Chip.component'
 import GoRaidTopCard from '~/components/go/raid/GoRaidTopCard.component'
 import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
+import GoRaidExclusionChips from '~/components/go/shared/GoRaidExclusionChips.component'
 import GoRaidRankItem from '~/components/go/shared/GoRaidRankItem.component'
 import { GO_RAID_RANK_LIMIT } from '~/containers/go/shared/go.constants'
+import { useGoRaidExclusion } from '~/containers/go/shared/useGoRaidExclusion'
 
 import { GO_RAID_TOP_COUNT } from './modules/goRaidText.module'
 
@@ -16,26 +15,15 @@ interface GoRaidRankingProps {
 }
 
 const GoRaidRanking = ({ typeLabel, entries }: GoRaidRankingProps) => {
-  const [isShadowExcluded, setIsShadowExcluded] = useState(false)
-  const [isMegaExcluded, setIsMegaExcluded] = useState(false)
-
-  const visibleEntries = entries
-    .filter(
-      ({ isShadow, isMega, isPrimal }) =>
-        !(isShadowExcluded && isShadow) &&
-        !(isMegaExcluded && (isMega || isPrimal)),
-    )
-    .slice(0, GO_RAID_RANK_LIMIT)
+  const {
+    visibleEntries,
+    isShadowExcluded,
+    isMegaExcluded,
+    toggleShadowExcluded,
+    toggleMegaExcluded,
+  } = useGoRaidExclusion(entries, GO_RAID_RANK_LIMIT)
   const topEntries = visibleEntries.slice(0, GO_RAID_TOP_COUNT)
   const restEntries = visibleEntries.slice(GO_RAID_TOP_COUNT)
-
-  const handleClickShadowFilter = () => {
-    setIsShadowExcluded((prev) => !prev)
-  }
-
-  const handleClickMegaFilter = () => {
-    setIsMegaExcluded((prev) => !prev)
-  }
 
   return (
     <section
@@ -48,24 +36,14 @@ const GoRaidRanking = ({ typeLabel, entries }: GoRaidRankingProps) => {
       >
         {typeLabel} 타입 레이드 추천 포켓몬 순위
       </h2>
-      <div
-        role="group"
-        aria-label="순위에서 제외할 포켓몬"
+      <GoRaidExclusionChips
+        label="순위에서 제외할 포켓몬"
         className="mb-3 flex flex-wrap gap-2"
-      >
-        <Chip
-          label="그림자 제외"
-          clickable
-          active={isShadowExcluded}
-          onClick={handleClickShadowFilter}
-        />
-        <Chip
-          label="메가 제외"
-          clickable
-          active={isMegaExcluded}
-          onClick={handleClickMegaFilter}
-        />
-      </div>
+        isShadowExcluded={isShadowExcluded}
+        isMegaExcluded={isMegaExcluded}
+        onClickShadowFilter={toggleShadowExcluded}
+        onClickMegaFilter={toggleMegaExcluded}
+      />
       <div className="mb-4 flex flex-col gap-1 break-keep text-xs text-primary-3 desktop:text-sm">
         <p>
           순위는 DPS(1초에 주는 데미지)와 버티는 힘을 함께 계산한 점수순이에요.

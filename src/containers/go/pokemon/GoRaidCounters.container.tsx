@@ -1,19 +1,18 @@
 'use client'
 
-import { useState } from 'react'
-
-import Chip from '~/components/chip/Chip.component'
 import InfoTip from '~/components/common/InfoTip.component'
 import GoInfoCard from '~/components/go/pokemon/GoInfoCard.component'
 import { GoRaidEntry } from '~/components/go/shared/goRaidEntry.types'
+import GoRaidExclusionChips from '~/components/go/shared/GoRaidExclusionChips.component'
 import GoRaidRankItem from '~/components/go/shared/GoRaidRankItem.component'
+import { GO_RAID_COUNTER_LIMIT } from '~/containers/go/shared/go.constants'
+import { useGoRaidExclusion } from '~/containers/go/shared/useGoRaidExclusion'
 
 interface GoRaidCountersProps {
   name: string
   counters: ReadonlyArray<GoRaidEntry>
+  isShadow: boolean
 }
-
-const COUNTER_LIMIT = 10
 
 const TIP_TEXT =
   '보스의 타입과 기술을 반영한 계산값이지만 회피·날씨·친밀도·파티 구성은 반영하지 않아 실제 결과와 다를 수 있어요.'
@@ -21,25 +20,14 @@ const TIP_TEXT =
 const CHIP_ON_LIGHT_CLASS =
   '[&>button]:text-primary-1 [&>button]:opacity-100 [&>button[aria-pressed=true]]:bg-primary-1 [&>button[aria-pressed=true]]:text-white [&>button:focus-visible]:outline-primary-1'
 
-const GoRaidCounters = ({ name, counters }: GoRaidCountersProps) => {
-  const [isShadowExcluded, setIsShadowExcluded] = useState(false)
-  const [isMegaExcluded, setIsMegaExcluded] = useState(false)
-
-  const visibleCounters = counters
-    .filter(
-      ({ isShadow, isMega, isPrimal }) =>
-        !(isShadowExcluded && isShadow) &&
-        !(isMegaExcluded && (isMega || isPrimal)),
-    )
-    .slice(0, COUNTER_LIMIT)
-
-  const handleClickShadowFilter = () => {
-    setIsShadowExcluded((prev) => !prev)
-  }
-
-  const handleClickMegaFilter = () => {
-    setIsMegaExcluded((prev) => !prev)
-  }
+const GoRaidCounters = ({ name, counters, isShadow }: GoRaidCountersProps) => {
+  const {
+    visibleEntries: visibleCounters,
+    isShadowExcluded,
+    isMegaExcluded,
+    toggleShadowExcluded,
+    toggleMegaExcluded,
+  } = useGoRaidExclusion(counters, GO_RAID_COUNTER_LIMIT)
 
   return (
     <GoInfoCard
@@ -54,24 +42,14 @@ const GoRaidCounters = ({ name, counters }: GoRaidCountersProps) => {
         />
       }
     >
-      <div
-        role="group"
-        aria-label="카운터에서 제외할 포켓몬"
+      <GoRaidExclusionChips
+        label="카운터에서 제외할 포켓몬"
         className={`mb-4 flex flex-wrap gap-2 ${CHIP_ON_LIGHT_CLASS}`}
-      >
-        <Chip
-          label="그림자 제외"
-          clickable
-          active={isShadowExcluded}
-          onClick={handleClickShadowFilter}
-        />
-        <Chip
-          label="메가 제외"
-          clickable
-          active={isMegaExcluded}
-          onClick={handleClickMegaFilter}
-        />
-      </div>
+        isShadowExcluded={isShadowExcluded}
+        isMegaExcluded={isMegaExcluded}
+        onClickShadowFilter={toggleShadowExcluded}
+        onClickMegaFilter={toggleMegaExcluded}
+      />
       <p role="status" className="sr-only">
         포켓몬 {visibleCounters.length}마리 표시 중
       </p>
@@ -90,6 +68,12 @@ const GoRaidCounters = ({ name, counters }: GoRaidCountersProps) => {
           레벨 40, 개체값 15/15/15인 포켓몬이 5성·메가 레이드의 보스를 상대할
           때를 기준으로 해요.
         </li>
+        {isShadow && (
+          <li>
+            그림자 레이드도 일반 모습의 보스를 기준으로 계산했어요. 버티는
+            시간과 DPS가 실제와 다를 수 있어요.
+          </li>
+        )}
         <li>
           보스가 쓸 수 있는 기술마다 계산해 평균을 낸 값이에요. 보스의 레거시
           기술은 뺐어요.

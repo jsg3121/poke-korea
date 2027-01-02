@@ -1,4 +1,5 @@
 import { GoPokemonFormFragment, GoWeather } from '~/graphql/typeGenerated'
+import { hasFinalConsonant } from '~/modules/hangul.module'
 import { GoCatchCpInfo } from '~/components/go/pokemon/GoCatchCpCard.component'
 
 const WEATHER_NAMES: Record<GoWeather, string> = {
@@ -13,10 +14,7 @@ const WEATHER_NAMES: Record<GoWeather, string> = {
 
 const getObjectJosa = (word: string): string => {
   const readable = word.replace(/[^가-힣A-Za-z0-9]+$/, '')
-  const last = readable.charCodeAt(readable.length - 1)
-  const isHangul = last >= 0xac00 && last <= 0xd7a3
-  if (!isHangul) return '를'
-  return (last - 0xac00) % 28 === 0 ? '를' : '을'
+  return hasFinalConsonant(readable) ? '을' : '를'
 }
 
 /**

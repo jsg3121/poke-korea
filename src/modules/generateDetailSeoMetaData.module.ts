@@ -9,6 +9,7 @@ import {
   PokemonStats,
   PokemonType,
 } from '~/graphql/typeGenerated'
+import { hasFinalConsonant } from '~/modules/hangul.module'
 
 type GetPokemonNameByTypeParams = {
   activeType: TActiveType
@@ -151,12 +152,8 @@ const getDetailFormKeyword = (
   return '진화·종족값'
 }
 
-const josaWaGwa = (word: string): string => {
-  const last = word.charCodeAt(word.length - 1)
-  const isHangul = last >= 0xac00 && last <= 0xd7a3
-  if (!isHangul) return '와'
-  return (last - 0xac00) % 28 === 0 ? '와' : '과'
-}
+const josaWaGwa = (word: string): string =>
+  hasFinalConsonant(word) ? '과' : '와'
 
 /**
  * - 네이버 80자 가이드라인 충족
