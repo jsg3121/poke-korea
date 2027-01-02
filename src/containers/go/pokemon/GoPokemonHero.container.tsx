@@ -3,7 +3,10 @@ import { getImageSrc } from '~/modules/image.module'
 import { pokemonNumberFormat } from '~/modules/pokemonCard.module'
 import { getTypeLabel } from '~/modules/typeParams.module'
 import GoPokemonImage from '~/components/go/shared/GoPokemonImage.component'
-import { GO_SHADOW_GLOW_CLASS } from '~/components/go/shared/goShadowGlow.constants'
+import {
+  GO_SHADOW_FOG_BACKGROUND,
+  GO_SHADOW_GLOW_CLASS,
+} from '~/components/go/shared/goShadowGlow.constants'
 import Tag from '~/components/tag/Tag.component'
 
 import { GoFormItem } from './utils/goFormItems.util'
@@ -39,13 +42,22 @@ const GoPokemonHero = ({ item }: GoPokemonHeroProps) => {
         aria-hidden="true"
       />
       <div className="relative flex flex-col items-center gap-4 px-4 py-4 desktop:mx-auto desktop:max-w-7xl desktop:flex-row desktop:gap-16 desktop:py-6 desktop:pl-16">
-        <GoPokemonImage
-          src={getImageSrc({ imageCode: form.imageCode, isShiny: false })}
-          alt={`${typeText} 타입 포켓몬 ${form.name}의 이미지`}
-          imageSize={{ width: 288, height: 288 }}
-          sizeClassName={`h-48 w-48 ${imageShadowClassName} desktop:h-72 desktop:w-72`}
-          isHighPriority
-        />
+        <div className="relative shrink-0">
+          {isShadow && (
+            <div
+              className="pointer-events-none absolute -inset-[6%] blur-[10px]"
+              style={{ backgroundImage: GO_SHADOW_FOG_BACKGROUND }}
+              aria-hidden="true"
+            />
+          )}
+          <GoPokemonImage
+            src={getImageSrc({ imageCode: form.imageCode, isShiny: false })}
+            alt={`${typeText} 타입 포켓몬 ${form.name}의 이미지`}
+            imageSize={{ width: 288, height: 288 }}
+            sizeClassName={`h-48 w-48 ${imageShadowClassName} desktop:h-72 desktop:w-72`}
+            isHighPriority
+          />
+        </div>
 
         <div className="flex w-full min-w-0 flex-col items-center gap-2 desktop:w-auto desktop:flex-1 desktop:items-start">
           <p className="text-xs font-semibold text-black-2 desktop:text-base">
