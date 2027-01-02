@@ -53,7 +53,7 @@ const GoPokemonHero = ({ item }: GoPokemonHeroProps) => {
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 desktop:justify-start">
             <h1 className="break-keep text-center text-2xl font-bold text-black-2 desktop:text-left desktop:text-4xl">
-              포켓몬고 {name}
+              {name}
             </h1>
             {isShadow && <GoFormBadge kind="shadow" />}
             {isMega && <GoFormBadge kind="mega" />}
