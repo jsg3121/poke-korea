@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApolloClient, useApolloClient } from '@apollo/client'
 
 import {
@@ -81,6 +81,9 @@ const seedInitialPage = (
 /**
  * GO 허브의 포켓몬 목록과 이어 불러오기.
  *
+ * @remarks
+ * - 화면을 떠나면 이어 불러오던 요청을 취소한다. 쪽이 달라도 캐시 항목이 같아, 늦게 온 응답이 다음 화면의 목록에 섞인다.
+ *
  * @param startPage - 처음 연 쪽. 검색·타입 필터 결과는 항상 1쪽부터 시작한다
  * @param initialData - 서버가 받은 startPage의 응답
  * @param search - 검색어. 빈 문자열이면 이름으로 거르지 않는다
@@ -95,6 +98,14 @@ export const useGoHubPokemonList = ({
   const client = useApolloClient()
   useState(() => seedInitialPage(client, startPage, initialData))
   const [loadState, setLoadState] = useState<LoadState | null>(null)
+  const abortControllerRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    abortControllerRef.current = controller
+
+    return () => controller.abort()
+  }, [])
 
   const sortedTypes = [...types].sort()
   const firstPage = search === '' && types.length === 0 ? startPage : 1
@@ -111,14 +122,19 @@ export const useGoHubPokemonList = ({
   const loadMore = async () => {
     if (!list?.pageInfo.hasNextPage || loadStatus === 'loading') return
 
+    const signal = abortControllerRef.current?.signal
     setLoadState({ key: loadKey, status: 'loading' })
     try {
       await fetchMore({
         variables: buildVariables(nextPage, search, sortedTypes),
+        context: { fetchOptions: { signal } },
       })
     } catch {
+      const failedState: LoadState | null = signal?.aborted
+        ? null
+        : { key: loadKey, status: 'error' }
       setLoadState((current) =>
-        current?.key === loadKey ? { key: loadKey, status: 'error' } : current,
+        current?.key === loadKey ? failedState : current,
       )
     }
   }
